@@ -1,0 +1,50 @@
+[gd_scene format=3 uid="uid://ceyta5f7avvxx"]
+
+[ext_resource type="Script" uid="uid://dtwgockxida8d" path="res://player/camera_controller.gd" id="1_oul6g"]
+[ext_resource type="Script" uid="uid://dxk8stim8sluu" path="res://player/movement_controller.gd" id="1_rkbax"]
+[ext_resource type="Script" uid="uid://krk7e1qasx6c" path="res://combat/health_component.gd" id="3_g1dw6"]
+[ext_resource type="Script" uid="uid://cmnwxnh3sgl13" path="res://combat/weapon_controller.gd" id="4_yw30f"]
+[ext_resource type="Script" uid="uid://dlyw0irhja6i" path="res://progression/xp_component.gd" id="5_qjkh3"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_57qmd"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_d0u6y"]
+albedo_color = Color(1, 0.4745098, 0, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_yf5fn"]
+material = SubResource("StandardMaterial3D_d0u6y")
+
+[node name="Player" type="CharacterBody3D" unique_id=2114145567]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=621224793]
+shape = SubResource("BoxShape3D_57qmd")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=2068949995]
+mesh = SubResource("BoxMesh_yf5fn")
+
+[node name="MovementController" type="Node" parent="." unique_id=549322090]
+script = ExtResource("1_rkbax")
+
+[node name="WallDetectorRight" type="RayCast3D" parent="." unique_id=1905142992]
+
+[node name="WallDetectorLeft" type="RayCast3D" parent="." unique_id=728826275]
+
+[node name="CameraPivot" type="Node3D" parent="." unique_id=1499436291]
+transform = Transform3D(1, 0, 0, 0, 0.9396926, 0.34202012, 0, -0.34202012, 0.9396926, 0, 0.8, 0)
+script = ExtResource("1_oul6g")
+
+[node name="SpringArm3D" type="SpringArm3D" parent="CameraPivot" unique_id=548898551]
+transform = Transform3D(1, 0, 0, 0, 0.93969274, -0.34202015, 0, 0.34202015, 0.93969274, 0, -0.7517542, -0.27361614)
+spring_length = 6.0
+
+[node name="Camera3D" type="Camera3D" parent="CameraPivot/SpringArm3D" unique_id=1538480449]
+far = 1000.0
+
+[node name="HealthComponent" type="Node" parent="." unique_id=949847575]
+script = ExtResource("3_g1dw6")
+
+[node name="WeaponController" type="Node" parent="." unique_id=529510945]
+script = ExtResource("4_yw30f")
+
+[node name="XPComponent" type="Node" parent="." unique_id=2114448441]
+script = ExtResource("5_qjkh3")

@@ -1,0 +1,66 @@
+[gd_scene format=3 uid="uid://27rbvpwgr43l"]
+
+[ext_resource type="PackedScene" uid="uid://ceyta5f7avvxx" path="res://player/player.tscn" id="1_xiose"]
+[ext_resource type="Script" uid="uid://by32x1mfmx18w" path="res://development/combat_test.gd" id="2_3gdo0"]
+[ext_resource type="Script" uid="uid://cqwi2c7xp1jqj" path="res://effects/speed_vision_controller.gd" id="2_r77kf"]
+[ext_resource type="PackedScene" uid="uid://bd34t6o7m3vmx" path="res://enemies/basic_enemy.tscn" id="2_xa854"]
+[ext_resource type="Script" uid="uid://b1r8lspw745eo" path="res://ui/health_hud.gd" id="3_csopv"]
+[ext_resource type="Script" uid="uid://uh3phmleyvtd" path="res://effects/combat_feedback.gd" id="3_kagtj"]
+[ext_resource type="Script" uid="uid://dgffr33iubxpa" path="res://enemies/enemy_spawner.gd" id="5_cus2n"]
+[ext_resource type="Script" uid="uid://cuci7dkxovl45" path="res://ui/upgrade_menu.gd" id="8_brq4u"]
+
+[node name="Main" type="Node3D" unique_id=1880906433]
+
+[node name="World" type="Node3D" parent="." unique_id=34773907]
+
+[node name="Ground" type="CSGBox3D" parent="World" unique_id=618220571]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0)
+use_collision = true
+size = Vector3(100, 1, 100)
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="World" unique_id=1318329862]
+transform = Transform3D(0.81915206, 0.46984634, -0.32898995, 0, 0.57357645, 0.81915206, 0.57357645, -0.6710101, 0.46984634, 0, 0, 0)
+shadow_enabled = true
+
+[node name="WallLeft" type="CSGBox3D" parent="World" unique_id=1524752732]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 2.5, -17)
+use_collision = true
+size = Vector3(0.6, 6, 30)
+
+[node name="WallRight" type="CSGBox3D" parent="World" unique_id=2096535181]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 2.5, -17)
+use_collision = true
+size = Vector3(0.6, 6, 30)
+
+[node name="CoyoteTest" type="CSGBox3D" parent="World" unique_id=189403837]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0.25, 0)
+use_collision = true
+size = Vector3(5, 1.5, 5)
+
+[node name="Entities" type="Node3D" parent="." unique_id=2054485815]
+
+[node name="Player" parent="Entities" unique_id=2114145567 instance=ExtResource("1_xiose")]
+
+[node name="enemy" parent="Entities" unique_id=1453097267 instance=ExtResource("2_xa854")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.5, 0)
+
+[node name="Effects" type="Node3D" parent="." unique_id=1429022692]
+script = ExtResource("3_kagtj")
+
+[node name="Systems" type="Node" parent="." unique_id=1009373130]
+
+[node name="CombatTest" type="Node" parent="Systems" unique_id=318375237]
+script = ExtResource("2_3gdo0")
+
+[node name="EnemySpawner" type="Node" parent="Systems" unique_id=638414812]
+script = ExtResource("5_cus2n")
+
+[node name="UI" type="CanvasLayer" parent="." unique_id=1869524862]
+layer = 2
+script = ExtResource("3_csopv")
+
+[node name="SpeedVision" type="CanvasLayer" parent="." unique_id=700153328]
+script = ExtResource("2_r77kf")
+
+[node name="UpgradeMenu" type="CanvasLayer" parent="." unique_id=1788581587]
+script = ExtResource("8_brq4u")

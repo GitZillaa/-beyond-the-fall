@@ -1,0 +1,26 @@
+[gd_scene format=3 uid="uid://bd34t6o7m3vmx"]
+
+[ext_resource type="Script" uid="uid://b7qspc2bi5144" path="res://enemies/basic_enemy.gd" id="1_6ofcp"]
+[ext_resource type="Script" uid="uid://krk7e1qasx6c" path="res://combat/health_component.gd" id="1_ubayq"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_g4v7s"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ubayq"]
+albedo_color = Color(0.827451, 0.16078432, 0.16078432, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_g4v7s"]
+material = SubResource("StandardMaterial3D_ubayq")
+
+[node name="enemy" type="CharacterBody3D" unique_id=1453097267]
+script = ExtResource("1_6ofcp")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=847994471]
+shape = SubResource("BoxShape3D_g4v7s")
+
+[node name="HealthComponent" type="Node" parent="." unique_id=11168109]
+script = ExtResource("1_ubayq")
+max_health = 40.0
+metadata/_custom_type_script = "uid://krk7e1qasx6c"
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1797548443]
+mesh = SubResource("BoxMesh_g4v7s")
