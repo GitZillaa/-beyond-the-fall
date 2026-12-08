@@ -1,6 +1,8 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=3 format=3]
-[ext_resource type="Script" path="res://enemies/enemy_data.gd" id="1"]
-[ext_resource type="Script" path="res://enemies/behaviors/jumper_behavior.gd" id="2"]
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://0wlwu350jalr"]
+
+[ext_resource type="Script" uid="uid://dc4ooxb15bcq8" path="res://enemies/enemy_data.gd" id="1"]
+[ext_resource type="Script" uid="uid://cun2qtwdkhsmk" path="res://enemies/behaviors/jumper_behavior.gd" id="2"]
+
 [resource]
 script = ExtResource("1")
 id = &"jumper"
@@ -10,7 +12,6 @@ base_health = 48.0
 movement_speed = 5.3
 acceleration = 17.0
 contact_damage = 9.0
-attack_cooldown = 1.0
 xp_reward = 9
 knockback_resistance = 0.15
 size = 0.9
@@ -18,4 +19,14 @@ placeholder_color = Color(0.65, 0.9, 0.12, 1)
 spawn_weight = 0.65
 minimum_spawn_time = 480.0
 behavior_script = ExtResource("2")
-behavior_parameters = {"jump_cooldown": 2.2, "jump_force": 8.5, "jump_trigger_range": 8.0}
+behavior_parameters = {
+"jump_cooldown": 2.2,
+"jump_force": 8.5,
+"jump_trigger_range": 8.0
+}
+maximum_step_height = 1.0
+maximum_jump_height = 3.2
+maximum_jump_distance = 7.5
+jump_cooldown = 2.2
+maximum_safe_fall_height = 4.0
+can_cross_gaps = true

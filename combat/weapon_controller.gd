@@ -62,6 +62,8 @@ func damage_enemy(enemy: Node3D, weapon: WeaponInstance) -> bool:
 	var final_damage: float = get_damage(weapon)
 	if critical:
 		final_damage *= get_critical_multiplier(weapon)
+	if enemy.has_method("get_damage_multiplier"):
+		final_damage *= float(enemy.call("get_damage_multiplier", weapon.data.attack_type))
 	var health_before: float = health.current_health
 	health.take_damage(final_damage)
 	var actual_damage: float = health_before - health.current_health

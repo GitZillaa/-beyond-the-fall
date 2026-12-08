@@ -5,6 +5,7 @@ extends CanvasLayer
 var main_menu: Control
 var pause_menu: Control
 var game_over_menu: Control
+var loading_screen: Control
 var game_over_title: Label
 var summary_label: Label
 
@@ -13,6 +14,7 @@ func _ready() -> void:
 	layer = 20
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	main_menu = _create_main_menu()
+	loading_screen = _create_loading_screen()
 	pause_menu = _create_pause_menu()
 	game_over_menu = _create_game_over_menu()
 	game_manager.state_changed.connect(_on_state_changed)
@@ -42,6 +44,21 @@ func _create_pause_menu() -> Control:
 	layout.add_child(title)
 	layout.add_child(_make_button("RESUME", game_manager.resume_game))
 	layout.add_child(_make_button("MAIN MENU", game_manager.return_to_main_menu))
+	return overlay
+
+
+func _create_loading_screen() -> Control:
+	var overlay: Control = _make_overlay()
+	var layout: VBoxContainer = _make_centered_layout(overlay)
+	var title := Label.new()
+	title.text = "GENERATING FRACTURED LANDS..."
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 30)
+	layout.add_child(title)
+	var hint := Label.new()
+	hint.text = "Building modules, validating routes and spawn surfaces"
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	layout.add_child(hint)
 	return overlay
 
 
@@ -98,6 +115,7 @@ func _on_state_changed(_previous: GameManager.GameState, current: GameManager.Ga
 
 func _refresh_state(state: GameManager.GameState) -> void:
 	main_menu.visible = state == GameManager.GameState.MENU
+	loading_screen.visible = state == GameManager.GameState.LOADING
 	pause_menu.visible = state == GameManager.GameState.PAUSED and game_manager.pause_reason == &"regular"
 	game_over_menu.visible = state in [GameManager.GameState.GAME_OVER, GameManager.GameState.RUN_COMPLETED]
 	if game_over_menu.visible:
@@ -112,10 +130,11 @@ func _refresh_summary(completed: bool) -> void:
 	var item_lines := PackedStringArray()
 	for entry: Dictionary in game_manager.final_items:
 		item_lines.append("%s Lv.%d" % [entry["name"], entry["level"]])
-	summary_label.text = "Survival: %s\nLevel: %d\nEnemies defeated: %d\nDamage dealt: %.0f\nDamage received: %.0f\nXP collected: %d\n\nWeapons: %s\nItems: %s" % [
+	summary_label.text = "Survival: %s\nLevel: %d\nEnemies defeated: %d\nBosses defeated: %d\nDamage dealt: %.0f\nDamage received: %.0f\nXP collected: %d\n\nWeapons: %s\nItems: %s" % [
 		game_manager.get_formatted_time(),
 		game_manager.highest_player_level,
 		game_manager.enemies_killed,
+		game_manager.bosses_killed,
 		game_manager.total_damage_dealt,
 		game_manager.total_damage_received,
 		game_manager.total_xp_collected,

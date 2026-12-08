@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://dxhwsm6goc3t0"]
+
+[ext_resource type="Script" uid="uid://dc4ooxb15bcq8" path="res://enemies/enemy_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"sky_stalker"
+display_name = "Sky Stalker"
+category = &"sky_stalker"
+base_health = 22.0
+movement_speed = 7.5
+acceleration = 12.0
+contact_damage = 8.0
+attack_cooldown = 1.4
+xp_reward = 8
+knockback_resistance = 0.1
+size = 0.8
+placeholder_color = Color(0.05, 0.75, 0.88, 1)
+spawn_weight = 0.55
+minimum_spawn_time = 30.0
+health_scaling = 0.85
+damage_scaling = 0.9
+maximum_safe_slope_degrees = 89.0
+maximum_step_height = 100.0
+maximum_jump_height = 100.0
+maximum_jump_distance = 100.0
+maximum_safe_fall_height = 100.0
+can_use_bridges = false
+can_use_ramps = false
+can_jump_obstacles = false
+can_cross_gaps = true
+can_fly = true
+minimum_path_width = 0.8

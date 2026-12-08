@@ -7,6 +7,8 @@ extends Node
 	preload("res://resources/enemies/runner.tres"),
 	preload("res://resources/enemies/brute.tres"),
 	preload("res://resources/enemies/jumper.tres"),
+	preload("res://resources/enemies/flyer.tres"),
+	preload("res://resources/enemies/wisp.tres"),
 ]
 @export_group("Spawn Area")
 @export var minimum_spawn_distance: float = 10.0
@@ -23,6 +25,7 @@ var total_spawned: int = 0
 @onready var player_health: HealthComponent = $"../../Entities/Player/HealthComponent"
 @onready var game_manager: GameManager = $"../GameManager"
 @onready var difficulty_director: DifficultyDirector = $"../DifficultyDirector"
+@onready var world_generator: WorldGenerator = $"../../World/WorldGenerator"
 
 
 func _ready() -> void:
@@ -39,9 +42,17 @@ func _physics_process(delta: float) -> void:
 		return
 	var values: Dictionary = difficulty_director.get_values()
 	spawn_timer = maxf(float(values.get("spawn_interval", 2.0)), 0.1)
-	if get_tree().get_nodes_in_group("enemies").size() >= int(values.get("enemy_limit", 8)):
+	if _active_standard_enemy_count() >= int(values.get("enemy_limit", 8)):
 		return
 	try_spawn_enemy()
+
+
+func _active_standard_enemy_count() -> int:
+	var count: int = 0
+	for node: Node in get_tree().get_nodes_in_group("enemies"):
+		if node is BasicEnemy:
+			count += 1
+	return count
 
 
 func reset_for_run() -> void:
@@ -74,8 +85,16 @@ func _choose_enemy_data() -> EnemyData:
 	var candidates: Array[EnemyData] = []
 	var weights: Array[float] = []
 	var total_weight: float = 0.0
+	var active_flyers: int = 0
+	for node: Node in get_tree().get_nodes_in_group("enemies"):
+		var active_enemy := node as BasicEnemy
+		if active_enemy != null and active_enemy.enemy_data.can_fly:
+			active_flyers += 1
+	var flying_limit: int = int(difficulty_director.get_values().get("flying_enemy_limit", 1))
 	for definition: EnemyData in enemy_definitions:
 		if elapsed < definition.minimum_spawn_time * unlock_scale:
+			continue
+		if definition.can_fly and active_flyers >= flying_limit:
 			continue
 		var weight: float = definition.spawn_weight * difficulty_director.get_enemy_weight(definition.category)
 		if weight <= 0.0:
@@ -94,31 +113,36 @@ func _choose_enemy_data() -> EnemyData:
 
 
 func _find_spawn_position(definition: EnemyData) -> Variant:
-	var angle: float = game_manager.rng.randf_range(0.0, TAU)
-	var distance: float = game_manager.rng.randf_range(minimum_spawn_distance, maximum_spawn_distance)
-	var candidate := player.global_position + Vector3(cos(angle) * distance, 0.0, sin(angle) * distance)
-	var ray_start := candidate + Vector3.UP * 12.0
-	var ray_end := candidate + Vector3.DOWN * 20.0
-	var ray_query := PhysicsRayQueryParameters3D.create(ray_start, ray_end, collision_mask)
-	ray_query.exclude = [player.get_rid()]
-	var space_state := player.get_world_3d().direct_space_state
-	var result: Dictionary = space_state.intersect_ray(ray_query)
-	if result.is_empty() or float((result["normal"] as Vector3).y) < 0.7:
-		return null
-	var ground_position: Vector3 = result["position"]
-	if absf(ground_position.y - player.global_position.y) > maximum_height_difference:
+	if world_generator.graph == null:
 		return null
 	var radius: float = maxf(definition.size * 0.42, 0.3)
+	var point: Dictionary = world_generator.spawn_registry.find_spawn(
+		player.global_position,
+		maxf(minimum_spawn_distance, world_generator.world_config.minimum_enemy_distance),
+		maxf(maximum_spawn_distance, world_generator.world_config.maximum_enemy_distance),
+		radius,
+		game_manager.rng
+	)
+	if point.is_empty():
+		return null
+	var candidate: Vector3 = point["position"]
+	var space_state := player.get_world_3d().direct_space_state
 	var shape := SphereShape3D.new()
 	shape.radius = radius
 	var shape_query := PhysicsShapeQueryParameters3D.new()
 	shape_query.shape = shape
 	shape_query.collision_mask = collision_mask
 	shape_query.exclude = [player.get_rid()]
-	shape_query.transform = Transform3D(Basis.IDENTITY, ground_position + Vector3.UP * (radius + 0.12))
+	shape_query.transform = Transform3D(Basis.IDENTITY, candidate + Vector3.UP * (radius + 0.12))
 	if not space_state.intersect_shape(shape_query, 1).is_empty():
 		return null
-	return ground_position + Vector3.UP * (definition.size * 0.5 + 0.08)
+	var height_offset: float = definition.flight_height if definition.can_fly else definition.size * 0.5 + 0.08
+	var spawn_position: Vector3 = candidate + Vector3.UP * height_offset
+	if definition.can_fly:
+		shape_query.transform = Transform3D(Basis.IDENTITY, spawn_position)
+		if not space_state.intersect_shape(shape_query, 1).is_empty():
+			return null
+	return spawn_position
 
 
 func _spawn_enemy(definition: EnemyData, spawn_position: Vector3) -> void:

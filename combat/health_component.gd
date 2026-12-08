@@ -10,6 +10,7 @@ signal died
 @export_group("Health")
 @export var max_health: float = 100.0
 @export var invulnerable: bool = false
+@export_range(0.0, 4.0, 0.01) var damage_multiplier: float = 1.0
 
 var current_health: float = 0.0
 var is_dead: bool = false
@@ -28,7 +29,7 @@ func take_damage(amount: float) -> void:
 	if is_dead or invulnerable or amount <= 0.0:
 		return
 
-	var actual_damage: float = minf(amount, current_health)
+	var actual_damage: float = minf(amount * damage_multiplier, current_health)
 
 	current_health -= actual_damage
 

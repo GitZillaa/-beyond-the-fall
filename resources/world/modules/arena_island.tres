@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="WorldModuleData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://world/world_module_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"arena_island"
+module_type = 6
+generation_weight = 0.0
+size = Vector3(34, 2, 34)
+bounding_box = AABB(-17, -1, -17, 34, 8, 34)
+placement_requirements = "Reserved boss placeholder; reachable from the mandatory graph."

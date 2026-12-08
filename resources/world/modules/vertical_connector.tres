@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="WorldModuleData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://world/world_module_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"vertical_connector"
+module_type = 5
+generation_weight = 1.5
+size = Vector3(24, 2, 24)
+bounding_box = AABB(-12, -1, -12, 24, 7, 24)
+placement_requirements = "Stairs are secondary; generated bridges provide mandatory access."

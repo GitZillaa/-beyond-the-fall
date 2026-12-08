@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="BiomeData" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://world/biome_data.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/world/modules/start_island.tres" id="2"]
+[ext_resource type="Resource" path="res://resources/world/modules/combat_island.tres" id="3"]
+[ext_resource type="Resource" path="res://resources/world/modules/ruins.tres" id="4"]
+[ext_resource type="Resource" path="res://resources/world/modules/parkour_island.tres" id="5"]
+[ext_resource type="Resource" path="res://resources/world/modules/bridge_module.tres" id="6"]
+[ext_resource type="Resource" path="res://resources/world/modules/vertical_connector.tres" id="7"]
+[ext_resource type="Resource" path="res://resources/world/modules/arena_island.tres" id="8"]
+[ext_resource type="Resource" path="res://resources/world/modules/secret_island.tres" id="9"]
+[ext_resource type="Script" path="res://world/world_module_data.gd" id="10"]
+
+[resource]
+script = ExtResource("1")
+id = &"fractured_lands"
+display_name = "Fractured Lands"
+description = "A graybox archipelago of combat spaces, ruins, parkour routes and reserved arenas."
+ambient_color = Color(0.607843, 0.717647, 0.831373, 1)
+module_definitions = Array[ExtResource("10")]([ExtResource("2"), ExtResource("3"), ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9")])

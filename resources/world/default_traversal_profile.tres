@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="TraversalProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://world/traversal_profile.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+walk_speed = 7.0
+sprint_speed = 11.0
+gravity = 22.0
+jump_force = 9.0
+double_jump_force = 8.5
+dash_speed = 28.0
+dash_duration = 0.22
+wall_run_speed = 14.0
+wall_run_duration = 1.8
+wall_jump_force = 9.5
+wall_jump_push = 8.0
+player_half_width = 0.5
+main_path_width = 3.5
+maximum_main_path_rise = 4.0
+safe_jump_gap = 3.5
+advanced_jump_gap = 6.0
+optional_dash_gap = 8.0
+minimum_landing_depth = 3.0
+wallrun_wall_height = 4.0

@@ -21,6 +21,11 @@ _limits = [0.0, 1.0, 0.0, 300.0]
 _data = [Vector2(0, 8), 0.0, 0.0, 0, 0, Vector2(1, 220), 0.0, 0.0, 0, 0]
 point_count = 2
 
+[sub_resource type="Curve" id="flying_limit"]
+_limits = [0.0, 1.0, 0.0, 12.0]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 8), 0.0, 0.0, 0, 0]
+point_count = 2
+
 [sub_resource type="Curve" id="grunt"]
 _data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.7), 0.0, 0.0, 0, 0]
 point_count = 2
@@ -39,6 +44,10 @@ _limits = [0.0, 1.0, 0.0, 1.5]
 _data = [Vector2(0, 0.2), 0.0, 0.0, 0, 0, Vector2(1, 1.2), 0.0, 0.0, 0, 0]
 point_count = 2
 
+[sub_resource type="Curve" id="sky_stalker"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(1, 0.75), 0.0, 0.0, 0, 0]
+point_count = 2
+
 [sub_resource type="Curve" id="interval"]
 _limits = [0.0, 1.0, 0.2, 3.0]
 _data = [Vector2(0, 2.2), 0.0, 0.0, 0, 0, Vector2(1, 0.35), 0.0, 0.0, 0, 0]
@@ -47,6 +56,10 @@ point_count = 2
 [sub_resource type="Curve" id="speed"]
 _limits = [0.0, 1.0, 0.0, 2.0]
 _data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 1.45), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Curve" id="wisp"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(1, 0.5), 0.0, 0.0, 0, 0]
 point_count = 2
 
 [resource]
@@ -60,4 +73,7 @@ grunt_weight_curve = SubResource("grunt")
 runner_weight_curve = SubResource("runner")
 brute_weight_curve = SubResource("brute")
 jumper_weight_curve = SubResource("jumper")
+sky_stalker_weight_curve = SubResource("sky_stalker")
+wisp_weight_curve = SubResource("wisp")
+flying_enemy_limit_curve = SubResource("flying_limit")
 elite_chance_curve = SubResource("elite")
