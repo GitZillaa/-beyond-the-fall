@@ -14,6 +14,7 @@ var current_xp: int = 0
 var required_xp: int = 20
 
 @onready var health: HealthComponent = $"../HealthComponent"
+@onready var stats: PlayerStats = $"../PlayerStats"
 
 
 func _ready() -> void:
@@ -26,9 +27,11 @@ func add_xp(amount: int) -> void:
 	if amount <= 0 or health.is_dead:
 		return
 
-	current_xp += amount
+	var adjusted_amount: int = maxi(roundi(amount * stats.get_value(PlayerStats.XP_GAIN)), 1)
+	current_xp += adjusted_amount
+	EventBus.xp_collected.emit(adjusted_amount)
 
-	print("[XP] Collected: ", amount)
+	print("[XP] Collected: ", adjusted_amount)
 
 	while current_xp >= required_xp:
 
@@ -53,3 +56,10 @@ func add_xp(amount: int) -> void:
 		required_xp,
 		level
 	)
+
+
+func reset_progress() -> void:
+	level = 1
+	current_xp = 0
+	required_xp = maxi(starting_xp_requirement, 1)
+	xp_changed.emit(current_xp, required_xp, level)

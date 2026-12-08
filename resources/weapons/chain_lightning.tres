@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://combat/weapon_data.gd" id="1"]
+[ext_resource type="Script" path="res://combat/attacks/chain_lightning_attack.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"chain_lightning"
+display_name = "Chain Lightning"
+description = "Arcs between several nearby enemies."
+rarity = &"rare"
+base_damage = 7.0
+attack_interval = 1.6
+attack_range = 7.0
+critical_chance = 0.12
+critical_multiplier = 2.0
+attack_type = &"chain_lightning"
+attack_script = ExtResource("2")
+attack_parameters = {"jump_range": 5.0, "max_targets": 3}
+max_level = 8
+damage_per_level = 0.16
+attack_speed_per_level = 0.05
+critical_chance_per_level = 0.01
+fusion_required_item_ids = Array[StringName]([&"accelerator"])
+fusion_result_id = &"chain_lightning_ultra"

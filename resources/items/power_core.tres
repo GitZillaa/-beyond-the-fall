@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3]
+[ext_resource type="Script" path="res://items/item_data.gd" id="1"]
+[resource]
+script = ExtResource("1")
+id = &"power_core"
+display_name = "Power Core"
+description = "Increases all weapon damage by 15% per level."
+rarity = &"common"
+max_level = 5
+stat_id = &"weapon_damage"
+modifier_type = "additive"
+value_per_level = 0.15

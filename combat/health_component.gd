@@ -85,3 +85,15 @@ func increase_max_health(amount: float) -> void:
 	current_health += amount
 
 	health_changed.emit(current_health, max_health)
+
+
+func set_max_health(value: float, grant_increase_as_health: bool = false) -> void:
+	var new_maximum: float = maxf(value, 1.0)
+	if is_equal_approx(new_maximum, max_health):
+		return
+	var difference: float = new_maximum - max_health
+	max_health = new_maximum
+	if grant_increase_as_health and difference > 0.0:
+		current_health += difference
+	current_health = clampf(current_health, 0.0, max_health)
+	health_changed.emit(current_health, max_health)

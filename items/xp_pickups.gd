@@ -2,6 +2,9 @@
 class_name XPPickup
 extends Node3D
 
+static var shared_mesh: BoxMesh
+static var shared_material: StandardMaterial3D
+
 @export var xp_amount: int = 5
 @export var magnet_radius: float = 3.0
 @export var pickup_distance: float = 0.6
@@ -9,6 +12,7 @@ extends Node3D
 
 var target: CharacterBody3D
 var xp_component: XPComponent
+var player_stats: PlayerStats
 
 var visual: MeshInstance3D
 
@@ -19,6 +23,7 @@ var animation_time: float = 0.0
 
 
 func _ready() -> void:
+	add_to_group("xp_pickups")
 
 	create_visual()
 
@@ -27,28 +32,25 @@ func _ready() -> void:
 		xp_component = target.get_node_or_null(
 			"XPComponent"
 		) as XPComponent
+		player_stats = target.get_node_or_null("PlayerStats") as PlayerStats
 
 
 func create_visual() -> void:
 
 	visual = MeshInstance3D.new()
 
-	var mesh := BoxMesh.new()
-
-	mesh.size = Vector3(0.25, 0.25, 0.25)
-
-	visual.mesh = mesh
-
-	var material := StandardMaterial3D.new()
-
-	material.albedo_color = Color("#00D9FF")
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-
-	material.emission_enabled = true
-	material.emission = Color("#00D9FF")
-	material.emission_energy_multiplier = 1.5
-
-	visual.material_override = material
+	if shared_mesh == null:
+		shared_mesh = BoxMesh.new()
+		shared_mesh.size = Vector3(0.25, 0.25, 0.25)
+	if shared_material == null:
+		shared_material = StandardMaterial3D.new()
+		shared_material.albedo_color = Color("#00D9FF")
+		shared_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		shared_material.emission_enabled = true
+		shared_material.emission = Color("#00D9FF")
+		shared_material.emission_energy_multiplier = 1.5
+	visual.mesh = shared_mesh
+	visual.material_override = shared_material
 
 	visual.rotation_degrees.z = 45.0
 
@@ -83,7 +85,11 @@ func _physics_process(delta: float) -> void:
 		target.global_position
 	)
 
-	if distance <= magnet_radius:
+	var effective_magnet_radius: float = magnet_radius
+	if is_instance_valid(player_stats):
+		effective_magnet_radius = player_stats.get_value(PlayerStats.XP_MAGNET_RADIUS)
+
+	if distance <= effective_magnet_radius:
 		magnetized = true
 
 	if magnetized:

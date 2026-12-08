@@ -6,10 +6,18 @@ extends Node3D
 @export var number_height: float = 1.5
 @export var normal_font_size: int = 48
 @export var critical_font_size: int = 72
+@export var max_damage_numbers: int = 80
 
 @export_group("Hit Effects")
 @export var hit_effect_enabled: bool = true
 @export var hit_effect_duration: float = 0.25
+@export var max_hit_effects: int = 60
+@export var max_blood_effects: int = 50
+
+var active_damage_numbers: int = 0
+var active_hit_effects: int = 0
+var active_blood_effects: int = 0
+var damage_number_pool: Array[Label3D] = []
 
 
 func _ready() -> void:
@@ -37,17 +45,22 @@ func _on_damage_dealt(
 	spawn_blood_particles(hit_position, critical)
 
 
-	if hit_effect_enabled:
-		spawn_hit_effect(hit_position, critical)
-
-
 func spawn_damage_number(
 	amount: float,
 	hit_position: Vector3,
 	critical: bool
 ) -> void:
+	if active_damage_numbers >= max_damage_numbers:
+		return
 
-	var label := Label3D.new()
+	var label: Label3D
+	if damage_number_pool.is_empty():
+		label = Label3D.new()
+		add_child(label)
+	else:
+		label = damage_number_pool.pop_back()
+		label.show()
+	active_damage_numbers += 1
 
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.pixel_size = 0.008
@@ -56,14 +69,13 @@ func spawn_damage_number(
 
 	label.font_size = normal_font_size
 	label.modulate = Color.WHITE
+	label.outline_modulate = Color.BLACK
 	label.text = str(roundi(amount))
 
 	if critical:
 		label.font_size = critical_font_size
 		label.modulate = Color("#FFD43B")
 		label.text += "!"
-
-	add_child(label)
 
 	label.global_position = hit_position + Vector3(
 		randf_range(-0.3, 0.3),
@@ -101,15 +113,25 @@ func spawn_damage_number(
 		number_lifetime * 0.6
 	).set_delay(number_lifetime * 0.4)
 
-	tween.chain().tween_callback(label.queue_free)
+	tween.chain().tween_callback(_recycle_damage_number.bind(label))
+
+
+func _recycle_damage_number(label: Label3D) -> void:
+	active_damage_numbers = maxi(active_damage_numbers - 1, 0)
+	label.hide()
+	damage_number_pool.append(label)
 
 
 func spawn_hit_effect(
 	hit_position: Vector3,
 	critical: bool
 ) -> void:
+	if active_hit_effects >= max_hit_effects:
+		return
 
 	var ring := MeshInstance3D.new()
+	active_hit_effects += 1
+	ring.tree_exited.connect(func() -> void: active_hit_effects = maxi(active_hit_effects - 1, 0))
 
 	var mesh := TorusMesh.new()
 	mesh.inner_radius = 0.42
@@ -166,8 +188,12 @@ func spawn_blood_particles(
 	hit_position: Vector3,
 	critical: bool
 ) -> void:
+	if active_blood_effects >= max_blood_effects:
+		return
 
 	var particles := CPUParticles3D.new()
+	active_blood_effects += 1
+	particles.tree_exited.connect(func() -> void: active_blood_effects = maxi(active_blood_effects - 1, 0))
 
 	particles.emitting = false
 	particles.one_shot = true

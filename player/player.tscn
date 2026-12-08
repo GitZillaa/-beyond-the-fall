@@ -5,6 +5,8 @@
 [ext_resource type="Script" uid="uid://krk7e1qasx6c" path="res://combat/health_component.gd" id="3_g1dw6"]
 [ext_resource type="Script" uid="uid://cmnwxnh3sgl13" path="res://combat/weapon_controller.gd" id="4_yw30f"]
 [ext_resource type="Script" uid="uid://dlyw0irhja6i" path="res://progression/xp_component.gd" id="5_qjkh3"]
+[ext_resource type="Script" path="res://player/player_stats.gd" id="6_stats"]
+[ext_resource type="Script" path="res://player/build_inventory.gd" id="7_inventory"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_57qmd"]
 
@@ -42,6 +44,12 @@ far = 1000.0
 
 [node name="HealthComponent" type="Node" parent="." unique_id=949847575]
 script = ExtResource("3_g1dw6")
+
+[node name="PlayerStats" type="Node" parent="."]
+script = ExtResource("6_stats")
+
+[node name="BuildInventory" type="Node" parent="."]
+script = ExtResource("7_inventory")
 
 [node name="WeaponController" type="Node" parent="." unique_id=529510945]
 script = ExtResource("4_yw30f")
