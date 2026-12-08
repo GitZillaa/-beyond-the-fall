@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="WeaponData" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="WeaponData" format=3 uid="uid://by7ceimuqfbpr"]
 
-[ext_resource type="Script" path="res://combat/weapon_data.gd" id="1"]
-[ext_resource type="Script" path="res://combat/attacks/shockwave_attack.gd" id="2"]
+[ext_resource type="Script" uid="uid://ce4gb1fqb5sve" path="res://combat/weapon_data.gd" id="1"]
+[ext_resource type="Script" uid="uid://3jcn8c5dnqkn" path="res://combat/attacks/shockwave_attack.gd" id="2"]
 
 [resource]
 script = ExtResource("1")
@@ -16,9 +16,6 @@ critical_chance = 0.05
 critical_multiplier = 1.75
 attack_type = &"shockwave"
 attack_script = ExtResource("2")
-max_level = 8
 damage_per_level = 0.18
 attack_speed_per_level = 0.04
 range_per_level = 0.06
-fusion_required_item_ids = Array[StringName]([&"power_core"])
-fusion_result_id = &"shockwave_ultra"

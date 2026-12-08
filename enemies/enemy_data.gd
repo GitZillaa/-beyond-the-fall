@@ -14,6 +14,9 @@ extends Resource
 @export var attack_cooldown: float = 1.0
 @export var xp_reward: int = 5
 @export_range(0.0, 0.95, 0.01) var knockback_resistance: float = 0.0
+@export_range(0.0, 1.0, 0.01) var gold_drop_chance: float = 0.25
+@export_range(0, 100, 1) var minimum_gold_drop: int = 1
+@export_range(0, 100, 1) var maximum_gold_drop: int = 3
 
 @export_group("Presentation")
 @export var size: float = 1.0

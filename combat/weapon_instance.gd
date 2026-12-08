@@ -4,6 +4,7 @@ extends RefCounted
 var data: WeaponData
 var level: int = 1
 var cooldown_remaining: float = 0.0
+var special_cooldown_remaining: float = 0.0
 var attack_behavior: WeaponAttack
 
 
@@ -26,3 +27,4 @@ func level_up() -> bool:
 
 func tick_cooldown(delta: float) -> void:
 	cooldown_remaining = maxf(cooldown_remaining - delta, 0.0)
+	special_cooldown_remaining = maxf(special_cooldown_remaining - delta, 0.0)

@@ -1,12 +1,10 @@
-[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3]
-[ext_resource type="Script" path="res://items/item_data.gd" id="1"]
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://bvaufoiyvltis"]
+
+[ext_resource type="Script" uid="uid://dwg8c3y7nct41" path="res://items/item_data.gd" id="1"]
+
 [resource]
 script = ExtResource("1")
 id = &"swift_boots"
 display_name = "Swift Boots"
 description = "Increases movement speed by 10% per level."
-rarity = &"common"
-max_level = 5
 stat_id = &"movement_speed"
-modifier_type = "additive"
-value_per_level = 0.1

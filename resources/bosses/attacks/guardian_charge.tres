@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="BossAttackData" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="BossAttackData" format=3 uid="uid://c0oqd5aencsix"]
 
-[ext_resource type="Script" path="res://bosses/boss_attack_data.gd" id="1"]
-[ext_resource type="Script" path="res://bosses/attacks/charge_attack.gd" id="2"]
+[ext_resource type="Script" uid="uid://ciiqr3s0b4qdg" path="res://bosses/boss_attack_data.gd" id="1"]
+[ext_resource type="Script" uid="uid://bibxq2yc7wugf" path="res://bosses/attacks/charge_attack.gd" id="2"]
 
 [resource]
 script = ExtResource("1")
@@ -14,4 +14,7 @@ damage = 28.0
 attack_range = 16.0
 telegraph_shape = &"line"
 telegraph_color = Color(1, 0.1, 0.08, 0.5)
-parameters = {"speed": 17.0, "width": 2.4}
+parameters = {
+"speed": 17.0,
+"width": 2.4
+}

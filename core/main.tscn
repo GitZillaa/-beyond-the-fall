@@ -12,6 +12,7 @@
 [ext_resource type="Script" uid="uid://bdn6hdjwgg7gb" path="res://ui/debug_overlay.gd" id="12_debug"]
 [ext_resource type="Script" uid="uid://cxv7mcaqobcnv" path="res://world/world_generator.gd" id="13_world_generator"]
 [ext_resource type="Script" uid="uid://dc5qj3wpnxd85" path="res://world/world_navigation_service.gd" id="14_world_navigation"]
+[ext_resource type="Script" uid="uid://bxdp0ubjg626t" path="res://ui/merchant_menu.gd" id="15_merchant_menu"]
 
 [node name="Main" type="Node3D" unique_id=1880906433]
 
@@ -60,3 +61,6 @@ script = ExtResource("11_run_ui")
 
 [node name="DebugOverlay" type="CanvasLayer" parent="." unique_id=311169040]
 script = ExtResource("12_debug")
+
+[node name="MerchantMenu" type="CanvasLayer" parent="." unique_id=1535106355]
+script = ExtResource("15_merchant_menu")

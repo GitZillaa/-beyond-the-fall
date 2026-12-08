@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="BossAttackData" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="BossAttackData" format=3 uid="uid://de61xnsx84uv1"]
 
-[ext_resource type="Script" path="res://bosses/boss_attack_data.gd" id="1"]
-[ext_resource type="Script" path="res://bosses/attacks/radial_attack.gd" id="2"]
+[ext_resource type="Script" uid="uid://ciiqr3s0b4qdg" path="res://bosses/boss_attack_data.gd" id="1"]
+[ext_resource type="Script" uid="uid://stxvb8ccjt6b" path="res://bosses/attacks/radial_attack.gd" id="2"]
 
 [resource]
 script = ExtResource("1")
@@ -14,4 +14,6 @@ damage = 34.0
 attack_range = 4.2
 telegraph_shape = &"target"
 telegraph_color = Color(0.9, 0.08, 0.2, 0.48)
-parameters = {"targeted": true}
+parameters = {
+"targeted": true
+}

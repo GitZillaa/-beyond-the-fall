@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="BossAttackData" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="BossAttackData" format=3 uid="uid://duwlito7fmstm"]
 
-[ext_resource type="Script" path="res://bosses/boss_attack_data.gd" id="1"]
-[ext_resource type="Script" path="res://bosses/attacks/shockwave_attack.gd" id="2"]
+[ext_resource type="Script" uid="uid://ciiqr3s0b4qdg" path="res://bosses/boss_attack_data.gd" id="1"]
+[ext_resource type="Script" uid="uid://dv8sckcnc3ms" path="res://bosses/attacks/shockwave_attack.gd" id="2"]
 
 [resource]
 script = ExtResource("1")
@@ -12,6 +12,7 @@ cooldown = 4.2
 telegraph_duration = 1.0
 damage = 18.0
 attack_range = 13.0
-telegraph_shape = &"circle"
 telegraph_color = Color(1, 0.52, 0.08, 0.5)
-parameters = {"duration": 1.35}
+parameters = {
+"duration": 1.35
+}

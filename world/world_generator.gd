@@ -11,6 +11,12 @@ signal generation_finished(success: bool)
 	preload("res://resources/bosses/guardian.tres"),
 	preload("res://resources/bosses/overseer.tres"),
 ]
+@export var treasure_chest_scene: PackedScene = preload("res://loot/treasure_chest.tscn")
+@export var normal_loot_table: LootTable = preload("res://resources/loot/normal_loot_table.tres")
+@export var rare_loot_table: LootTable = preload("res://resources/loot/rare_loot_table.tres")
+@export var legendary_loot_table: LootTable = preload("res://resources/loot/boss_loot_table.tres")
+@export var merchant_scene: PackedScene = preload("res://merchants/merchant.tscn")
+@export var merchant_stock: LootTable = preload("res://resources/merchants/merchant_stock.tres")
 
 var graph: WorldGraph
 var spawn_registry := WorldSpawnRegistry.new()
@@ -25,6 +31,16 @@ var recovery_lock: float = 0.0
 var unreachable_enemy_count: int = 0
 var current_seed: int = 0
 var debug_layers: Dictionary = {}
+var selected_boss_arenas: Array[Dictionary] = []
+var pending_start_candidates: PackedVector3Array = PackedVector3Array()
+var start_validation_pending: bool = false
+var loot_rng := RandomNumberGenerator.new()
+var occupied_world_slots: Dictionary = {}
+var regular_chest_points: Array[Dictionary] = []
+var used_regular_chest_slots: Dictionary = {}
+var active_regular_chest_slots: Dictionary = {}
+var last_chest_refill_level: int = 0
+var chest_spawn_sequence: int = 0
 
 @onready var player: CharacterBody3D = $"../../Entities/Player"
 @onready var player_health: HealthComponent = $"../../Entities/Player/HealthComponent"
@@ -33,15 +49,29 @@ var debug_layers: Dictionary = {}
 
 func _ready() -> void:
 	set_physics_process(false)
+	EventBus.difficulty_changed.connect(_on_difficulty_changed)
 
 
 func generate_world(seed_value: int) -> bool:
 	clear_world()
 	var started_usec: int = Time.get_ticks_usec()
 	current_seed = seed_value
-	graph = graph_generator.generate(seed_value, world_config, biome)
+	graph = null
+	selected_boss_arenas.clear()
+	for attempt: int in range(world_config.maximum_boss_layout_attempts):
+		var candidate_seed: int = seed_value + attempt * 104729
+		var candidate: WorldGraph = graph_generator.generate(candidate_seed, world_config, biome)
+		if candidate == null or not graph_generator.validate_graph(candidate, world_config).is_empty():
+			continue
+		var arenas: Array[Dictionary] = _find_valid_boss_arenas(candidate)
+		if arenas.size() < mini(boss_definitions.size(), world_config.reserved_boss_arenas):
+			continue
+		graph = candidate
+		selected_boss_arenas = arenas
+		current_seed = candidate_seed
+		break
 	if graph == null:
-		validation_status = "failed: no valid graph"
+		validation_status = "failed: no safe boss layout"
 		generation_finished.emit(false)
 		return false
 	var errors: PackedStringArray = graph_generator.validate_graph(graph, world_config)
@@ -64,11 +94,16 @@ func generate_world(seed_value: int) -> bool:
 		var edge: Dictionary = graph.connections[index]
 		module_builder.build_connection(connections, index, edge["start_position"], edge["target_position"], edge["traversal"])
 	_spawn_arena_bosses()
+	_prepare_dynamic_chests()
+	_spawn_merchants()
 	navigation.configure(graph)
-	var start_position: Vector3 = graph.nodes[graph.start_index]["position"] + Vector3.UP * 1.2
+	pending_start_candidates = _get_start_candidates()
+	var start_position: Vector3 = pending_start_candidates[0] + Vector3.UP * 1.1
 	player.global_position = start_position
 	player.velocity = Vector3.ZERO
 	last_safe_position = start_position
+	start_validation_pending = true
+	_refill_regular_chests()
 	generation_duration_ms = (Time.get_ticks_usec() - started_usec) / 1000.0
 	validation_status = "valid"
 	set_physics_process(true)
@@ -87,6 +122,15 @@ func clear_world() -> void:
 	validation_status = "not generated"
 	unreachable_enemy_count = 0
 	debug_layers.clear()
+	selected_boss_arenas.clear()
+	pending_start_candidates.clear()
+	start_validation_pending = false
+	occupied_world_slots.clear()
+	regular_chest_points.clear()
+	used_regular_chest_slots.clear()
+	active_regular_chest_slots.clear()
+	last_chest_refill_level = 0
+	chest_spawn_sequence = 0
 	for node: Node in get_tree().get_nodes_in_group("bosses"):
 		if is_instance_valid(node):
 			node.free()
@@ -97,16 +141,11 @@ func _spawn_arena_bosses() -> void:
 	var game_manager := get_tree().current_scene.get_node_or_null("Systems/GameManager") as GameManager
 	if entities == null or boss_scene == null:
 		return
-	var arena_entries: Array[Dictionary] = []
-	for entry: Dictionary in graph.nodes:
-		var module_data: WorldModuleData = entry["data"]
-		if module_data.module_type == WorldModuleData.ModuleType.ARENA_ISLAND:
-			arena_entries.append(entry)
-	for index: int in range(mini(boss_definitions.size(), arena_entries.size())):
+	for index: int in range(mini(boss_definitions.size(), selected_boss_arenas.size())):
 		var definition: BossData = boss_definitions[index]
 		if game_manager != null and game_manager.has_boss_been_defeated(definition.id):
 			continue
-		var entry: Dictionary = arena_entries[index]
+		var entry: Dictionary = selected_boss_arenas[index]
 		var module_data: WorldModuleData = entry["data"]
 		var boss := boss_scene.instantiate() as BossController
 		if boss == null:
@@ -115,9 +154,200 @@ func _spawn_arena_bosses() -> void:
 		entities.add_child(boss)
 
 
+func _find_valid_boss_arenas(candidate: WorldGraph) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	if candidate.start_index < 0:
+		return result
+	var start_entry: Dictionary = candidate.nodes[candidate.start_index]
+	var start_data: WorldModuleData = start_entry["data"]
+	if start_data.module_type != WorldModuleData.ModuleType.START_ISLAND:
+		return result
+	var start_position: Vector3 = start_entry["position"]
+	for entry: Dictionary in candidate.nodes:
+		if int(entry["index"]) == candidate.start_index:
+			continue
+		var module_data: WorldModuleData = entry["data"]
+		if module_data.module_type != WorldModuleData.ModuleType.ARENA_ISLAND:
+			continue
+		var arena_position: Vector3 = entry["position"]
+		var horizontal_distance := Vector2(arena_position.x - start_position.x, arena_position.z - start_position.z).length()
+		if horizontal_distance >= world_config.minimum_boss_start_distance:
+			result.append(entry)
+	return result
+
+
+func _get_start_candidates() -> PackedVector3Array:
+	var entry: Dictionary = graph.nodes[graph.start_index]
+	var data: WorldModuleData = entry["data"]
+	var basis := Basis(Vector3.UP, deg_to_rad(float(entry["rotation"])))
+	var transform := Transform3D(basis, entry["position"])
+	var local_points: PackedVector3Array = data.walkable_points.duplicate()
+	for fallback: Vector3 in [Vector3.ZERO, Vector3(4.0, 0.0, 0.0), Vector3(-4.0, 0.0, 0.0), Vector3(0.0, 0.0, 4.0), Vector3(0.0, 0.0, -4.0)]:
+		if fallback not in local_points:
+			local_points.append(fallback)
+	var result := PackedVector3Array()
+	for local: Vector3 in local_points:
+		var world_position: Vector3 = transform * local
+		if absf(local.x) <= data.size.x * 0.5 - 1.0 and absf(local.z) <= data.size.z * 0.5 - 1.0 and _is_far_from_boss_arenas(world_position):
+			result.append(world_position)
+	return result
+
+
+func _is_far_from_boss_arenas(position: Vector3) -> bool:
+	for arena: Dictionary in selected_boss_arenas:
+		var arena_position: Vector3 = arena["position"]
+		if Vector2(arena_position.x - position.x, arena_position.z - position.z).length() < world_config.minimum_boss_start_distance:
+			return false
+	return true
+
+
+func _validate_start_position() -> void:
+	start_validation_pending = false
+	var space: PhysicsDirectSpaceState3D = player.get_world_3d().direct_space_state
+	for candidate: Vector3 in pending_start_candidates:
+		var ray := PhysicsRayQueryParameters3D.create(candidate + Vector3.UP * 2.5, candidate + Vector3.DOWN * 2.5, 1)
+		ray.exclude = [player.get_rid()]
+		var ground: Dictionary = space.intersect_ray(ray)
+		if ground.is_empty() or float((ground["normal"] as Vector3).y) < 0.75:
+			continue
+		var shape := CapsuleShape3D.new()
+		shape.radius = 0.42
+		shape.height = 1.6
+		var query := PhysicsShapeQueryParameters3D.new()
+		query.shape = shape
+		query.collision_mask = 1
+		query.exclude = [player.get_rid()]
+		query.transform = Transform3D(Basis.IDENTITY, (ground["position"] as Vector3) + Vector3.UP * 0.85)
+		if not space.intersect_shape(query, 1).is_empty():
+			continue
+		player.global_position = (ground["position"] as Vector3) + Vector3.UP * 1.05
+		player.velocity = Vector3.ZERO
+		last_safe_position = player.global_position
+		return
+	push_warning("No collision-validated start point found; using authored start-island center")
+
+
+func _prepare_dynamic_chests() -> void:
+	if treasure_chest_scene == null:
+		return
+	loot_rng.seed = current_seed ^ 0x5EEDC0DE
+	occupied_world_slots.clear()
+	regular_chest_points.clear()
+	used_regular_chest_slots.clear()
+	active_regular_chest_slots.clear()
+	last_chest_refill_level = 0
+	chest_spawn_sequence = 0
+	var reachable: PackedInt32Array = graph.reachable_from_start(true)
+	for entry: Dictionary in graph.nodes:
+		if int(entry["index"]) not in reachable:
+			continue
+		var data: WorldModuleData = entry["data"]
+		if data.module_type in [WorldModuleData.ModuleType.START_ISLAND, WorldModuleData.ModuleType.ARENA_ISLAND, WorldModuleData.ModuleType.BRIDGE]:
+			continue
+		var basis := Basis(Vector3.UP, deg_to_rad(float(entry["rotation"])))
+		var transform := Transform3D(basis, entry["position"])
+		for point_index: int in range(data.loot_positions.size()):
+			regular_chest_points.append({"position": transform * data.loot_positions[point_index], "key": "%d:%d" % [int(entry["index"]), point_index]})
+
+
+func _refill_regular_chests() -> void:
+	while active_regular_chest_slots.size() < world_config.active_regular_chest_limit:
+		var candidates: Array[Dictionary] = _available_regular_chest_points()
+		if candidates.is_empty() and not used_regular_chest_slots.is_empty():
+			used_regular_chest_slots.clear()
+			candidates = _available_regular_chest_points()
+		if candidates.is_empty():
+			return
+		var point: Dictionary = candidates[loot_rng.randi_range(0, candidates.size() - 1)]
+		_spawn_regular_chest(point)
+
+
+func _available_regular_chest_points() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for point: Dictionary in regular_chest_points:
+		var key: String = point["key"]
+		var position: Vector3 = point["position"]
+		if occupied_world_slots.has(key) or active_regular_chest_slots.has(key) or used_regular_chest_slots.has(key):
+			continue
+		if Vector2(position.x - player.global_position.x, position.z - player.global_position.z).length() < world_config.minimum_dynamic_chest_player_distance:
+			continue
+		result.append(point)
+	return result
+
+
+func _spawn_regular_chest(point: Dictionary) -> void:
+	var roll: float = loot_rng.randf()
+	var type: TreasureChest.ChestType = TreasureChest.ChestType.NORMAL
+	var table: LootTable = normal_loot_table
+	if roll >= world_config.normal_chest_probability + world_config.rare_chest_probability:
+		type = TreasureChest.ChestType.LEGENDARY
+		table = legendary_loot_table
+	elif roll >= world_config.normal_chest_probability:
+		type = TreasureChest.ChestType.RARE
+		table = rare_loot_table
+	var chest := treasure_chest_scene.instantiate() as TreasureChest
+	if chest == null:
+		return
+	var key: String = point["key"]
+	chest_spawn_sequence += 1
+	var id := StringName("dynamic_chest_%d_%d" % [current_seed, chest_spawn_sequence])
+	chest.configure(type, id, table, loot_rng.randi(), player)
+	chest.spawn_slot_key = key
+	generated_root.add_child(chest)
+	chest.global_position = (point["position"] as Vector3) + Vector3.UP * 0.05
+	used_regular_chest_slots[key] = true
+	active_regular_chest_slots[key] = true
+	occupied_world_slots[key] = true
+
+
+func notify_regular_chest_removed(slot_key: String) -> void:
+	if slot_key.is_empty():
+		return
+	active_regular_chest_slots.erase(slot_key)
+	occupied_world_slots.erase(slot_key)
+
+
+func _on_difficulty_changed(level: int, _values: Dictionary) -> void:
+	if graph == null or level <= last_chest_refill_level:
+		return
+	last_chest_refill_level = level
+	_refill_regular_chests()
+
+
+func _spawn_merchants() -> void:
+	if merchant_scene == null or merchant_stock == null:
+		return
+	var reachable: PackedInt32Array = graph.reachable_from_start(true)
+	var points: Array[Dictionary] = []
+	for entry: Dictionary in graph.nodes:
+		if int(entry["index"]) not in reachable:
+			continue
+		var data: WorldModuleData = entry["data"]
+		if data.module_type in [WorldModuleData.ModuleType.START_ISLAND, WorldModuleData.ModuleType.ARENA_ISLAND, WorldModuleData.ModuleType.BRIDGE, WorldModuleData.ModuleType.SECRET_ISLAND]:
+			continue
+		var basis := Basis(Vector3.UP, deg_to_rad(float(entry["rotation"])))
+		var transform := Transform3D(basis, entry["position"])
+		for slot: int in range(data.loot_positions.size()):
+			var key: String = "%d:%d" % [int(entry["index"]), slot]
+			if not occupied_world_slots.has(key):
+				points.append({"position": transform * data.loot_positions[slot], "key": key})
+	var desired: int = loot_rng.randi_range(world_config.minimum_merchant_count, world_config.maximum_merchant_count)
+	for index: int in range(mini(desired, points.size())):
+		var point: Dictionary = points.pop_at(loot_rng.randi_range(0, points.size() - 1))
+		occupied_world_slots[point["key"]] = true
+		var merchant := merchant_scene.instantiate() as Merchant
+		if merchant == null:
+			continue
+		merchant.configure(StringName("merchant_%d_%d" % [current_seed, index]), merchant_stock, loot_rng.randi(), player)
+		generated_root.add_child(merchant)
+		merchant.global_position = (point["position"] as Vector3) + Vector3.UP * 0.05
+
+
 func _physics_process(delta: float) -> void:
 	if graph == null:
 		return
+	if start_validation_pending:
+		_validate_start_position()
 	recovery_lock = maxf(recovery_lock - delta, 0.0)
 	safe_position_timer -= delta
 	if safe_position_timer <= 0.0 and recovery_lock <= 0.0 and player.is_on_floor() and player.global_position.y > world_config.kill_plane_height + 5.0:

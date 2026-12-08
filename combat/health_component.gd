@@ -77,6 +77,14 @@ func reset_health() -> void:
 	health_changed.emit(current_health, max_health)
 
 
+func revive(amount: float) -> void:
+	if not is_dead or amount <= 0.0:
+		return
+	is_dead = false
+	current_health = clampf(amount, 1.0, max_health)
+	health_changed.emit(current_health, max_health)
+
+
 func increase_max_health(amount: float) -> void:
 
 	if is_dead or amount <= 0.0:

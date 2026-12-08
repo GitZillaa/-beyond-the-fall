@@ -18,6 +18,10 @@ extends Resource
 @export var attack_script: Script
 @export var attack_parameters: Dictionary = {}
 
+@export_group("Evolution")
+@export var is_ultra: bool = false
+@export var fusion_recipe_id: StringName
+
 @export_group("Level Scaling")
 @export_range(1, 100, 1) var max_level: int = 8
 @export var damage_per_level: float = 0.2
@@ -25,11 +29,6 @@ extends Resource
 @export var range_per_level: float = 0.0
 @export var critical_chance_per_level: float = 0.0
 @export var critical_multiplier_per_level: float = 0.0
-
-@export_group("Future Fusion")
-@export var fusion_required_item_ids: Array[StringName] = []
-@export var fusion_result_id: StringName
-
 
 func is_valid_definition() -> bool:
 	return (

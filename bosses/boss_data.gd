@@ -32,5 +32,7 @@ extends Resource
 
 @export_group("Rewards")
 @export var xp_reward: int = 250
+@export var minimum_gold_reward: int = 75
+@export var maximum_gold_reward: int = 120
 @export var loot_id: StringName
 @export var loot_color: Color = Color("#FFD166")

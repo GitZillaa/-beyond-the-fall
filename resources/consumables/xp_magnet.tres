@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ConsumableData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://consumables/consumable_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"xp_magnet"
+display_name = "XP Magnet"
+description = "Pulls every active XP crystal to the player."
+effect_type = "xp_magnet"
+rarity = 1
+base_price = 32
+placeholder_color = Color(0.1, 0.85, 1, 1)

@@ -1,24 +1,13 @@
-[gd_resource type="Resource" script_class="WeaponData" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="WeaponData" format=3 uid="uid://ch7dpfmlpgd24"]
 
-[ext_resource type="Script" path="res://combat/weapon_data.gd" id="1"]
-[ext_resource type="Script" path="res://combat/attacks/pulse_attack.gd" id="2"]
+[ext_resource type="Script" uid="uid://ce4gb1fqb5sve" path="res://combat/weapon_data.gd" id="1"]
+[ext_resource type="Script" uid="uid://5b47mpe7lwkk" path="res://combat/attacks/pulse_attack.gd" id="2"]
 
 [resource]
 script = ExtResource("1")
 id = &"pulse"
 display_name = "Pulse"
 description = "Fires a focused pulse at the nearest enemy."
-rarity = &"common"
-base_damage = 10.0
 attack_interval = 0.8
-attack_range = 5.0
-critical_chance = 0.1
-critical_multiplier = 2.0
-attack_type = &"pulse"
 attack_script = ExtResource("2")
-max_level = 8
-damage_per_level = 0.2
-attack_speed_per_level = 0.05
 range_per_level = 0.03
-fusion_required_item_ids = Array[StringName]([&"precision_lens"])
-fusion_result_id = &"pulse_ultra"

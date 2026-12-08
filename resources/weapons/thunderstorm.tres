@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://combat/weapon_data.gd" id="1"]
+[ext_resource type="Script" path="res://combat/attacks/thunderstorm_attack.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"thunderstorm"
+display_name = "Thunderstorm"
+description = "Ultra: branching lightning gains bounded extra strikes on critical hits."
+rarity = &"legendary"
+base_damage = 15.0
+attack_interval = 1.35
+attack_range = 9.0
+critical_chance = 0.18
+critical_multiplier = 2.2
+attack_type = &"chain_lightning"
+attack_script = ExtResource("2")
+attack_parameters = {
+"critical_bonus_strikes": 2,
+"jump_range": 6.0,
+"max_targets": 7
+}
+is_ultra = true
+fusion_recipe_id = &"thunderstorm"
+max_level = 6
+damage_per_level = 0.18
+attack_speed_per_level = 0.05
+critical_chance_per_level = 0.015

@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://combat/weapon_data.gd" id="1"]
+[ext_resource type="Script" path="res://combat/attacks/sonic_devastator_attack.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"sonic_devastator"
+display_name = "Sonic Devastator"
+description = "Ultra: speed-scaled pressure waves and independent dash/slide bursts."
+rarity = &"legendary"
+base_damage = 18.0
+attack_interval = 1.8
+attack_range = 6.2
+critical_chance = 0.08
+critical_multiplier = 1.9
+attack_type = &"shockwave"
+attack_script = ExtResource("2")
+attack_parameters = {
+"maximum_range_bonus": 0.5,
+"maximum_scaling_speed": 22.0,
+"maximum_speed_bonus": 1.0,
+"movement_bonus_cooldown": 2.2,
+"movement_bonus_damage_scale": 0.7
+}
+is_ultra = true
+fusion_recipe_id = &"sonic_devastator"
+max_level = 6
+damage_per_level = 0.2
+attack_speed_per_level = 0.06
+range_per_level = 0.06

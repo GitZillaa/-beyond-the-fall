@@ -1,11 +1,11 @@
-[gd_resource type="Resource" script_class="BossData" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="BossData" format=3 uid="uid://daol73hu31mn7"]
 
-[ext_resource type="Script" path="res://bosses/boss_data.gd" id="1"]
-[ext_resource type="Resource" path="res://resources/bosses/attacks/guardian_slam.tres" id="2"]
-[ext_resource type="Resource" path="res://resources/bosses/attacks/guardian_shockwave.tres" id="3"]
-[ext_resource type="Resource" path="res://resources/bosses/attacks/guardian_charge.tres" id="4"]
-[ext_resource type="Resource" path="res://resources/bosses/attacks/guardian_impact.tres" id="5"]
-[ext_resource type="Script" path="res://bosses/boss_attack_data.gd" id="6"]
+[ext_resource type="Script" uid="uid://cp8k67y3wurns" path="res://bosses/boss_data.gd" id="1"]
+[ext_resource type="Resource" uid="uid://dyotnipaoyeg1" path="res://resources/bosses/attacks/guardian_slam.tres" id="2"]
+[ext_resource type="Resource" uid="uid://duwlito7fmstm" path="res://resources/bosses/attacks/guardian_shockwave.tres" id="3"]
+[ext_resource type="Resource" uid="uid://c0oqd5aencsix" path="res://resources/bosses/attacks/guardian_charge.tres" id="4"]
+[ext_resource type="Resource" uid="uid://de61xnsx84uv1" path="res://resources/bosses/attacks/guardian_impact.tres" id="5"]
+[ext_resource type="Script" uid="uid://ciiqr3s0b4qdg" path="res://bosses/boss_attack_data.gd" id="6"]
 
 [resource]
 script = ExtResource("1")
@@ -15,19 +15,20 @@ max_health = 1800.0
 contact_damage = 18.0
 damage_resistance = 0.18
 knockback_resistance = 0.96
-resistances = {&"pulse": 0.2, &"shockwave": 0.1, &"chain_lightning": 0.15}
+resistances = {
+&"chain_lightning": 0.15,
+&"pulse": 0.2,
+&"shockwave": 0.1
+}
 movement_speed = 4.2
 acceleration = 15.0
-activation_radius = 22.0
-disengage_radius = 38.0
-arena_radius = 14.0
 placeholder_size = Vector3(3.2, 4.8, 3.2)
 placeholder_color = Color(0.72, 0.16, 0.1, 1)
-enrage_health_ratio = 0.4
 enrage_cooldown_multiplier = 0.62
-enrage_movement_multiplier = 1.35
 phase_one_attacks = Array[ExtResource("6")]([ExtResource("2"), ExtResource("3"), ExtResource("4"), ExtResource("5")])
 enrage_attacks = Array[ExtResource("6")]([ExtResource("4"), ExtResource("2"), ExtResource("3"), ExtResource("5")])
 xp_reward = 300
+minimum_gold_reward = 100
+maximum_gold_reward = 150
 loot_id = &"guardian_core"
 loot_color = Color(1, 0.48, 0.1, 1)

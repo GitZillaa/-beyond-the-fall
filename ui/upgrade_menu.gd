@@ -8,6 +8,8 @@ var title_label: Label
 var options_container: VBoxContainer
 var pending_levels: Array[int] = []
 var active_level: int = -1
+var loot_source: Node
+var loot_options: Array[Dictionary] = []
 
 const GENERAL_UPGRADES: Dictionary = {
 	&"damage": "OVERCHARGE\n+20% global weapon damage",
@@ -26,6 +28,7 @@ func _ready() -> void:
 	create_interface()
 	EventBus.player_level_up.connect(_on_level_up)
 	EventBus.run_ended.connect(_on_run_ended)
+	EventBus.loot_selection_requested.connect(_on_loot_selection_requested)
 	print("[UpgradeMenu] Initialized")
 
 
@@ -90,6 +93,73 @@ func show_next_upgrade() -> void:
 		button.add_theme_font_size_override("font_size", 20)
 		button.pressed.connect(_choose_upgrade.bind(candidate))
 		options_container.add_child(button)
+
+
+func _on_loot_selection_requested(source: Node, rewards: Array[Dictionary]) -> void:
+	if not game_manager.run_active or overlay.visible or not is_instance_valid(source):
+		return
+	loot_source = source
+	loot_options.assign(rewards)
+	EventBus.upgrade_selection_started.emit()
+	overlay.show()
+	_render_loot_options()
+
+
+func _render_loot_options() -> void:
+	title_label.text = "TREASURE FOUND"
+	for child: Node in options_container.get_children():
+		options_container.remove_child(child)
+		child.queue_free()
+	var table: LootTable = loot_source.get("loot_table") as LootTable if is_instance_valid(loot_source) else null
+	for reward: Dictionary in loot_options:
+		var button := Button.new()
+		button.text = table.get_reward_label(reward) if table != null else "Reward"
+		button.custom_minimum_size = Vector2(460, 85)
+		button.add_theme_font_size_override("font_size", 20)
+		button.add_theme_color_override("font_color", LootTable.rarity_color(int(reward.get("rarity", 0))))
+		button.pressed.connect(_choose_loot.bind(reward))
+		options_container.add_child(button)
+
+
+func _choose_loot(reward: Dictionary) -> void:
+	var controller := inventory.get_parent().get_node_or_null("ConsumableController") as ConsumableController
+	if int(reward.get("kind", -1)) == LootTable.RewardKind.CONSUMABLE and controller != null:
+		var definition: ConsumableData = controller.get_definition(reward.get("id", &""))
+		if controller.requires_replacement(definition):
+			_show_replacement_confirmation(reward, definition)
+			return
+	_complete_loot_choice(reward, -1)
+
+
+func _show_replacement_confirmation(reward: Dictionary, definition: ConsumableData) -> void:
+	title_label.text = "REPLACE CONSUMABLE?"
+	for child: Node in options_container.get_children():
+		options_container.remove_child(child)
+		child.queue_free()
+	var controller := inventory.get_parent().get_node_or_null("ConsumableController") as ConsumableController
+	for index: int in range(ConsumableController.SLOT_COUNT):
+		var confirm := Button.new()
+		confirm.text = "REPLACE SLOT %d: %s WITH %s" % [index + 1, controller.slots[index].display_name, definition.display_name]
+		confirm.custom_minimum_size = Vector2(460, 62)
+		confirm.pressed.connect(_complete_loot_choice.bind(reward, index))
+		options_container.add_child(confirm)
+	var cancel := Button.new()
+	cancel.text = "KEEP CURRENT CONSUMABLES"
+	cancel.custom_minimum_size = Vector2(460, 60)
+	cancel.pressed.connect(_render_loot_options)
+	options_container.add_child(cancel)
+
+func _complete_loot_choice(reward: Dictionary, replacement_slot: int) -> void:
+	if not is_instance_valid(loot_source) or not bool(loot_source.call("claim_reward", reward, replacement_slot)):
+		push_warning("Chest reward could not be applied")
+		return
+	loot_source = null
+	loot_options.clear()
+	if not pending_levels.is_empty():
+		active_level = -1
+		show_next_upgrade()
+		return
+	_finish_selection()
 
 
 func _build_candidates() -> Array[Dictionary]:
@@ -162,6 +232,8 @@ func _choose_upgrade(candidate: Dictionary) -> void:
 
 func _finish_selection() -> void:
 	active_level = -1
+	loot_source = null
+	loot_options.clear()
 	overlay.hide()
 	EventBus.upgrade_selection_finished.emit()
 
@@ -169,4 +241,6 @@ func _finish_selection() -> void:
 func _on_run_ended(_reason: String) -> void:
 	pending_levels.clear()
 	active_level = -1
+	loot_source = null
+	loot_options.clear()
 	overlay.hide()

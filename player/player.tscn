@@ -7,6 +7,7 @@
 [ext_resource type="Script" uid="uid://dlyw0irhja6i" path="res://progression/xp_component.gd" id="5_qjkh3"]
 [ext_resource type="Script" path="res://player/player_stats.gd" id="6_stats"]
 [ext_resource type="Script" path="res://player/build_inventory.gd" id="7_inventory"]
+[ext_resource type="Script" path="res://consumables/consumable_controller.gd" id="8_consumables"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_57qmd"]
 
@@ -56,3 +57,6 @@ script = ExtResource("4_yw30f")
 
 [node name="XPComponent" type="Node" parent="." unique_id=2114448441]
 script = ExtResource("5_qjkh3")
+
+[node name="ConsumableController" type="Node" parent="."]
+script = ExtResource("8_consumables")

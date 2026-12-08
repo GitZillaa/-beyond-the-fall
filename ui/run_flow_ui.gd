@@ -130,11 +130,12 @@ func _refresh_summary(completed: bool) -> void:
 	var item_lines := PackedStringArray()
 	for entry: Dictionary in game_manager.final_items:
 		item_lines.append("%s Lv.%d" % [entry["name"], entry["level"]])
-	summary_label.text = "Survival: %s\nLevel: %d\nEnemies defeated: %d\nBosses defeated: %d\nDamage dealt: %.0f\nDamage received: %.0f\nXP collected: %d\n\nWeapons: %s\nItems: %s" % [
+	summary_label.text = "Survival: %s\nLevel: %d\nEnemies defeated: %d\nBosses defeated: %d\nWeapon fusions: %d\nDamage dealt: %.0f\nDamage received: %.0f\nXP collected: %d\n\nWeapons: %s\nItems: %s" % [
 		game_manager.get_formatted_time(),
 		game_manager.highest_player_level,
 		game_manager.enemies_killed,
 		game_manager.bosses_killed,
+		game_manager.fusions_completed,
 		game_manager.total_damage_dealt,
 		game_manager.total_damage_received,
 		game_manager.total_xp_collected,

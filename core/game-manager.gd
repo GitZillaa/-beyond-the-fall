@@ -13,6 +13,8 @@ enum GameState {
 
 signal state_changed(previous: GameState, current: GameState)
 
+@export var debug_start_loadout: bool = OS.is_debug_build()
+
 static var auto_start_next_scene: bool = false
 static var run_sequence: int = 0
 
@@ -25,7 +27,10 @@ var run_active: bool = false
 var difficulty_level: int = 0
 var enemies_killed: int = 0
 var bosses_killed: int = 0
+var fusions_completed: int = 0
 var defeated_boss_ids: Dictionary = {}
+var gold: int = 0
+var opened_chest_ids: Dictionary = {}
 var total_damage_dealt: float = 0.0
 var total_damage_received: float = 0.0
 var total_xp_collected: int = 0
@@ -43,6 +48,7 @@ var rng := RandomNumberGenerator.new()
 @onready var inventory: BuildInventory = $"../../Entities/Player/BuildInventory"
 @onready var xp: XPComponent = $"../../Entities/Player/XPComponent"
 @onready var movement: Node = $"../../Entities/Player/MovementController"
+@onready var consumables: ConsumableController = $"../../Entities/Player/ConsumableController"
 @onready var spawner: Node = $"../EnemySpawner"
 @onready var world_generator: WorldGenerator = $"../../World/WorldGenerator"
 
@@ -55,6 +61,7 @@ func _ready() -> void:
 	EventBus.enemy_killed.connect(_on_enemy_killed)
 	EventBus.boss_defeated.connect(_on_boss_defeated)
 	EventBus.damage_dealt.connect(_on_damage_dealt)
+	EventBus.weapon_fused.connect(_on_weapon_fused)
 	EventBus.xp_collected.connect(_on_xp_collected)
 	EventBus.player_level_up.connect(_on_player_level_up)
 	EventBus.upgrade_selection_started.connect(_on_upgrade_selection_started)
@@ -129,6 +136,7 @@ func start_run(custom_seed: int = -1) -> void:
 		_show_main_menu_state()
 		return
 	run_active = true
+	_apply_debug_start_loadout()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	EventBus.run_time_changed.emit(0.0)
 	EventBus.run_started.emit(run_seed)
@@ -240,7 +248,11 @@ func _reset_run_values() -> void:
 	difficulty_level = 0
 	enemies_killed = 0
 	bosses_killed = 0
+	fusions_completed = 0
 	defeated_boss_ids.clear()
+	gold = 0
+	opened_chest_ids.clear()
+	EventBus.gold_changed.emit(gold)
 	total_damage_dealt = 0.0
 	total_damage_received = 0.0
 	total_xp_collected = 0
@@ -258,9 +270,28 @@ func _reset_player() -> void:
 	player.global_position = Vector3.ZERO
 	movement.call("reset_for_run")
 	player_stats.reset_run_modifiers()
+	consumables.reset_for_run()
 	inventory.reset_for_run()
 	xp.reset_progress()
 	player_health.reset_health()
+
+
+func _apply_debug_start_loadout() -> void:
+	if not debug_start_loadout:
+		return
+	inventory.weapons.clear()
+	for weapon_id: StringName in [&"nuclear_pulse", &"sonic_devastator", &"thunderstorm"]:
+		inventory.add_weapon(weapon_id)
+	for item_id: StringName in [&"power_core", &"swift_boots", &"precision_lens", &"magnet_core"]:
+		inventory.add_or_upgrade_item(item_id)
+		if item_id == &"magnet_core":
+			continue
+		var item: ItemInstance = inventory.get_item(item_id)
+		while item != null and item.can_level_up():
+			inventory.upgrade_item(item_id)
+	for consumable_id: StringName in [&"health_potion", &"overdrive", &"guardian_shield"]:
+		consumables.equip_consumable(consumables.get_definition(consumable_id))
+	add_gold(1000)
 
 
 func _clear_runtime_entities() -> void:
@@ -272,6 +303,10 @@ func _clear_runtime_entities() -> void:
 		projectile.queue_free()
 	for loot: Node in get_tree().get_nodes_in_group("boss_loot"):
 		loot.queue_free()
+	for chest: Node in get_tree().get_nodes_in_group("treasure_chests"):
+		chest.queue_free()
+	for pickup: Node in get_tree().get_nodes_in_group("gold_pickups"):
+		pickup.queue_free()
 	world_generator.clear_world()
 
 
@@ -293,6 +328,12 @@ func _refresh_equipped_build() -> void:
 
 
 func _on_player_died() -> void:
+	_finalize_player_death.call_deferred()
+
+
+func _finalize_player_death() -> void:
+	if not run_active or not player_health.is_dead:
+		return
 	EventBus.player_died.emit()
 	end_run("player_death")
 
@@ -321,9 +362,43 @@ func has_boss_been_defeated(boss_id: StringName) -> bool:
 	return defeated_boss_ids.has(boss_id)
 
 
+func add_gold(amount: int) -> void:
+	if not run_active or amount <= 0:
+		return
+	gold += amount
+	EventBus.gold_changed.emit(gold)
+	EventBus.run_stats_changed.emit()
+
+
+func can_afford(amount: int) -> bool:
+	return amount >= 0 and gold >= amount
+
+
+func spend_gold(amount: int) -> bool:
+	if not can_afford(amount):
+		return false
+	gold -= amount
+	EventBus.gold_changed.emit(gold)
+	EventBus.run_stats_changed.emit()
+	return true
+
+
+func try_open_chest(chest_id: StringName) -> bool:
+	if not run_active or current_state != GameState.PLAYING or chest_id == StringName() or opened_chest_ids.has(chest_id):
+		return false
+	opened_chest_ids[chest_id] = true
+	return true
+
+
 func _on_damage_dealt(amount: float, _position: Vector3, _critical: bool) -> void:
 	if run_active:
 		total_damage_dealt += amount
+
+
+func _on_weapon_fused(_weapon_id: StringName) -> void:
+	if run_active:
+		fusions_completed += 1
+		EventBus.run_stats_changed.emit()
 
 
 func _on_xp_collected(amount: int) -> void:

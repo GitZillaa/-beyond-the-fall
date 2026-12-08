@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ConsumableData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://consumables/consumable_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"health_potion"
+display_name = "Health Potion"
+description = "Restores 30% of maximum health."
+effect_type = "health"
+magnitude = 0.3
+rarity = 0
+base_price = 22
+placeholder_color = Color(0.9, 0.12, 0.2, 1)

@@ -553,6 +553,7 @@ func _update_hit_flash(delta: float) -> void:
 
 func _on_died() -> void:
 	_spawn_xp()
+	_spawn_gold()
 	EventBus.enemy_killed.emit(enemy_data.id)
 	queue_free()
 
@@ -587,6 +588,24 @@ func _spawn_xp() -> void:
 			if module_index >= 0:
 				drop_position = (world_navigation.graph.nodes[module_index]["position"] as Vector3) + Vector3.UP * 0.25
 	pickup.global_position = drop_position
+
+
+func _spawn_gold() -> void:
+	if not is_instance_valid(target):
+		return
+	var chance: float = 1.0 if is_elite else enemy_data.gold_drop_chance
+	if randf() > minf(chance, 1.0):
+		return
+	var minimum: int = enemy_data.minimum_gold_drop
+	var maximum: int = maxi(enemy_data.maximum_gold_drop, minimum)
+	var amount: int = randi_range(minimum, maximum) * (3 if is_elite else 1)
+	if amount <= 0:
+		return
+	var pickup := GoldPickup.new()
+	pickup.amount = amount
+	pickup.target = target
+	get_parent().add_child(pickup)
+	pickup.global_position = global_position + Vector3.UP * 0.35
 
 
 func get_debug_data() -> Dictionary:

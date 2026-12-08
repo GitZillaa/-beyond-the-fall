@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="BossAttackData" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="BossAttackData" format=3 uid="uid://dlbmi66ffptpb"]
 
-[ext_resource type="Script" path="res://bosses/boss_attack_data.gd" id="1"]
-[ext_resource type="Script" path="res://bosses/attacks/hazard_zone_attack.gd" id="2"]
+[ext_resource type="Script" uid="uid://ciiqr3s0b4qdg" path="res://bosses/boss_attack_data.gd" id="1"]
+[ext_resource type="Script" uid="uid://brnccipbf3w8o" path="res://bosses/attacks/hazard_zone_attack.gd" id="2"]
 
 [resource]
 script = ExtResource("1")
@@ -14,4 +14,9 @@ damage = 10.0
 attack_range = 2.6
 telegraph_shape = &"target"
 telegraph_color = Color(0.55, 0.12, 1, 0.42)
-parameters = {"count": 1, "radius": 2.6, "duration": 4.5, "tick_interval": 1.0}
+parameters = {
+"count": 1,
+"duration": 4.5,
+"radius": 2.6,
+"tick_interval": 1.0
+}

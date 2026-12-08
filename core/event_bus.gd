@@ -13,11 +13,13 @@ signal world_generation_finished(success: bool, generation_ms: float)
 
 # Player Events
 signal player_died
+signal player_revived
 signal player_health_changed(current: float, maximum: float)
 signal player_level_up(level: int)
 signal player_speed_changed(speed: float)
 signal player_stats_changed(stat_id: StringName, value: float)
 signal xp_collected(amount: int)
+signal gold_changed(amount: int)
 
 # Combat Events
 signal enemy_killed(enemy_id: StringName)
@@ -34,6 +36,8 @@ signal item_upgraded(item_id: StringName, level: int)
 signal weapon_upgraded(weapon_id: StringName, level: int)
 signal weapon_fused(weapon_id: StringName)
 signal chest_opened
+signal loot_selection_requested(source: Node, rewards: Array[Dictionary])
+signal merchant_open_requested(merchant: Node)
 signal build_inventory_changed
 
 # Modal UI Events

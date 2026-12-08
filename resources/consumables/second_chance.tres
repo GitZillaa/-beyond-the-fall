@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ConsumableData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://consumables/consumable_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"second_chance"
+display_name = "Second Chance"
+description = "Automatically revives once with 30% maximum health."
+effect_type = "second_chance"
+magnitude = 0.3
+rarity = 4
+base_price = 180
+placeholder_color = Color(1, 0.82, 0.2, 1)

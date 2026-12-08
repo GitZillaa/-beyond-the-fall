@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://combat/weapon_data.gd" id="1"]
+[ext_resource type="Script" path="res://combat/attacks/nuclear_pulse_attack.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"nuclear_pulse"
+display_name = "Nuclear Pulse"
+description = "Ultra: expanding nuclear waves trigger bounded secondary explosions."
+rarity = &"legendary"
+base_damage = 22.0
+attack_interval = 1.15
+attack_range = 6.0
+critical_chance = 0.12
+critical_multiplier = 2.0
+attack_type = &"pulse"
+attack_script = ExtResource("2")
+attack_parameters = {
+"explosion_damage_scale": 0.45,
+"explosion_radius": 2.8,
+"max_explosion_targets": 3,
+"max_explosions": 4
+}
+is_ultra = true
+fusion_recipe_id = &"nuclear_pulse"
+max_level = 6
+damage_per_level = 0.22
+attack_speed_per_level = 0.06
+range_per_level = 0.05

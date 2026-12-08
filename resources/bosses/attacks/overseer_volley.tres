@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="BossAttackData" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="BossAttackData" format=3 uid="uid://ff8fdh8082iv"]
 
-[ext_resource type="Script" path="res://bosses/boss_attack_data.gd" id="1"]
-[ext_resource type="Script" path="res://bosses/attacks/projectile_volley_attack.gd" id="2"]
+[ext_resource type="Script" uid="uid://ciiqr3s0b4qdg" path="res://bosses/boss_attack_data.gd" id="1"]
+[ext_resource type="Script" uid="uid://k75dvnarf6a" path="res://bosses/attacks/projectile_volley_attack.gd" id="2"]
 
 [resource]
 script = ExtResource("1")
@@ -14,4 +14,10 @@ damage = 8.0
 attack_range = 18.0
 telegraph_shape = &"line"
 telegraph_color = Color(0.15, 0.75, 1, 0.45)
-parameters = {"count": 5, "spread_degrees": 28.0, "speed": 12.0, "interval": 0.11, "width": 1.4}
+parameters = {
+"count": 5,
+"interval": 0.11,
+"speed": 12.0,
+"spread_degrees": 28.0,
+"width": 1.4
+}

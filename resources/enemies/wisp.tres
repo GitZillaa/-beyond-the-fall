@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://cmuvl2eqw08o"]
 
-[ext_resource type="Script" path="res://enemies/enemy_data.gd" id="1"]
+[ext_resource type="Script" uid="uid://dc4ooxb15bcq8" path="res://enemies/enemy_data.gd" id="1"]
 
 [resource]
 script = ExtResource("1")
@@ -14,12 +14,14 @@ contact_damage = 4.0
 attack_cooldown = 2.2
 xp_reward = 10
 knockback_resistance = 0.05
+gold_drop_chance = 0.45
+minimum_gold_drop = 2
+maximum_gold_drop = 6
 size = 0.72
 placeholder_color = Color(0.66, 0.24, 0.92, 1)
 spawn_weight = 0.42
 minimum_spawn_time = 90.0
 health_scaling = 0.9
-damage_scaling = 1.0
 speed_scaling = 0.9
 maximum_safe_slope_degrees = 89.0
 maximum_step_height = 100.0
@@ -37,6 +39,4 @@ flight_acceleration = 8.5
 flight_retreat_distance = 6.0
 flight_behavior = "ranged_orbit"
 preferred_combat_distance = 10.0
-projectile_speed = 7.0
 projectile_damage = 8.0
-projectile_lifetime = 5.0

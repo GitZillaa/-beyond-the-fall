@@ -1,12 +1,17 @@
-[gd_resource type="Resource" script_class="WorldModuleData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="WorldModuleData" format=3 uid="uid://pprudi7vapdd"]
 
-[ext_resource type="Script" path="res://world/world_module_data.gd" id="1"]
+[ext_resource type="Script" uid="uid://bs8aqseb5wqh" path="res://world/world_module_data.gd" id="1"]
 
 [resource]
 script = ExtResource("1")
 id = &"parkour_island"
 module_type = 3
 generation_weight = 2.0
-size = Vector3(24, 2, 24)
 bounding_box = AABB(-12, -1, -12, 24, 7, 24)
+allowed_rotations = null
+connection_points = null
+walkable_points = null
+enemy_spawn_points = null
+loot_positions = PackedVector3Array(-7, 0, -7, 0, 0, -8, 7, 0, -7)
+landmark_positions = null
 placement_requirements = "Advanced geometry is optional; the base remains traversable."

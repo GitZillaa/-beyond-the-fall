@@ -1,6 +1,9 @@
 class_name BossController
 extends CharacterBody3D
 
+const TREASURE_CHEST_SCENE: PackedScene = preload("res://loot/treasure_chest.tscn")
+const BOSS_LOOT_TABLE: LootTable = preload("res://resources/loot/boss_loot_table.tres")
+
 @export var data: BossData
 @export var gravity: float = 22.0
 
@@ -415,7 +418,16 @@ func _spawn_rewards() -> void:
 		pickup.target = target
 		get_parent().add_child(pickup)
 		pickup.global_position = arena_floor_position(global_position) + Vector3.UP * 0.5
-	var loot := BossLootDrop.new()
-	loot.configure(data.loot_id, data.loot_color)
-	get_parent().add_child(loot)
-	loot.global_position = arena_floor_position(global_position) + Vector3.UP
+		var gold_pickup := GoldPickup.new()
+		gold_pickup.amount = randi_range(data.minimum_gold_reward, maxi(data.maximum_gold_reward, data.minimum_gold_reward))
+		gold_pickup.target = target
+		get_parent().add_child(gold_pickup)
+		gold_pickup.global_position = arena_floor_position(global_position) + Vector3(1.0, 0.45, 0.0)
+	var chest := TREASURE_CHEST_SCENE.instantiate() as TreasureChest
+	if chest == null:
+		return
+	var manager := get_tree().current_scene.get_node_or_null("Systems/GameManager") as GameManager
+	var reward_seed: int = hash("%s:%d" % [data.id, manager.run_seed if manager != null else 0])
+	chest.configure(TreasureChest.ChestType.BOSS, StringName("boss_chest_%s" % data.id), BOSS_LOOT_TABLE, reward_seed, target)
+	get_parent().add_child(chest)
+	chest.global_position = arena_floor_position(global_position) + Vector3.UP * 0.05

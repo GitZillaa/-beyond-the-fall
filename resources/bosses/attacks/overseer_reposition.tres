@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="BossAttackData" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="BossAttackData" format=3 uid="uid://dqt581wx8j8u6"]
 
-[ext_resource type="Script" path="res://bosses/boss_attack_data.gd" id="1"]
-[ext_resource type="Script" path="res://bosses/attacks/reposition_attack.gd" id="2"]
+[ext_resource type="Script" uid="uid://ciiqr3s0b4qdg" path="res://bosses/boss_attack_data.gd" id="1"]
+[ext_resource type="Script" uid="uid://ch1pd6gqbhnfh" path="res://bosses/attacks/reposition_attack.gd" id="2"]
 
 [resource]
 script = ExtResource("1")
@@ -12,6 +12,7 @@ cooldown = 1.8
 telegraph_duration = 0.35
 damage = 0.0
 attack_range = 10.0
-telegraph_shape = &"circle"
 telegraph_color = Color(0.2, 0.8, 1, 0.25)
-parameters = {"speed_multiplier": 2.3}
+parameters = {
+"speed_multiplier": 2.3
+}

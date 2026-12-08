@@ -1,12 +1,17 @@
-[gd_resource type="Resource" script_class="WorldModuleData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="WorldModuleData" format=3 uid="uid://kjoof3035tl0"]
 
-[ext_resource type="Script" path="res://world/world_module_data.gd" id="1"]
+[ext_resource type="Script" uid="uid://bs8aqseb5wqh" path="res://world/world_module_data.gd" id="1"]
 
 [resource]
 script = ExtResource("1")
 id = &"combat_island"
-module_type = 1
 generation_weight = 4.0
 size = Vector3(28, 2, 28)
 bounding_box = AABB(-14, -1, -14, 28, 7, 28)
+allowed_rotations = null
+connection_points = null
+walkable_points = null
+enemy_spawn_points = null
+loot_positions = PackedVector3Array(8, 0, -8, -8, 0, 7, 9, 0, 7)
+landmark_positions = null
 placement_requirements = "Open center and valid edge exits."

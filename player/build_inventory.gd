@@ -11,6 +11,16 @@ const WEAPON_DEFINITIONS: Array[WeaponData] = [
 	preload("res://resources/weapons/shockwave.tres"),
 	preload("res://resources/weapons/chain_lightning.tres"),
 ]
+const ULTRA_WEAPON_DEFINITIONS: Array[WeaponData] = [
+	preload("res://resources/weapons/nuclear_pulse.tres"),
+	preload("res://resources/weapons/sonic_devastator.tres"),
+	preload("res://resources/weapons/thunderstorm.tres"),
+]
+const FUSION_RECIPES: Array[FusionRecipe] = [
+	preload("res://resources/fusions/nuclear_pulse.tres"),
+	preload("res://resources/fusions/sonic_devastator.tres"),
+	preload("res://resources/fusions/thunderstorm.tres"),
+]
 const ITEM_DEFINITIONS: Array[ItemData] = [
 	preload("res://resources/items/power_core.tres"),
 	preload("res://resources/items/swift_boots.tres"),
@@ -23,6 +33,7 @@ const ITEM_DEFINITIONS: Array[ItemData] = [
 var weapons: Array[WeaponInstance] = []
 var items: Array[ItemInstance] = []
 var general_upgrade_levels: Dictionary = {}
+var completed_fusions: Dictionary = {}
 
 @onready var stats: PlayerStats = $"../PlayerStats"
 
@@ -35,6 +46,7 @@ func reset_for_run() -> void:
 	weapons.clear()
 	items.clear()
 	general_upgrade_levels.clear()
+	completed_fusions.clear()
 	add_weapon(&"pulse")
 
 
@@ -42,7 +54,53 @@ func get_weapon_definition(id: StringName) -> WeaponData:
 	for definition: WeaponData in WEAPON_DEFINITIONS:
 		if definition.id == id:
 			return definition
+	for definition: WeaponData in ULTRA_WEAPON_DEFINITIONS:
+		if definition.id == id:
+			return definition
 	return null
+
+
+func get_fusion_recipe(id: StringName) -> FusionRecipe:
+	for recipe: FusionRecipe in FUSION_RECIPES:
+		if recipe.id == id:
+			return recipe
+	return null
+
+
+func can_fuse(id: StringName) -> bool:
+	var recipe: FusionRecipe = get_fusion_recipe(id)
+	if recipe == null or not recipe.is_valid_definition() or completed_fusions.has(id):
+		return false
+	var weapon: WeaponInstance = get_weapon(recipe.weapon_id)
+	var item: ItemInstance = get_item(recipe.required_item_id)
+	return weapon != null and weapon.level >= weapon.data.max_level and item != null and item.level >= item.data.max_level
+
+
+func fuse_weapon(id: StringName) -> bool:
+	if not can_fuse(id):
+		return false
+	var recipe: FusionRecipe = get_fusion_recipe(id)
+	for index: int in range(weapons.size()):
+		if weapons[index].data.id != recipe.weapon_id:
+			continue
+		weapons[index] = WeaponInstance.new(recipe.result_weapon)
+		completed_fusions[id] = true
+		EventBus.weapon_fused.emit(recipe.result_weapon.id)
+		_emit_inventory_changed()
+		return true
+	return false
+
+
+func get_fusion_progress(recipe: FusionRecipe) -> String:
+	var weapon: WeaponInstance = get_weapon(recipe.weapon_id)
+	var item: ItemInstance = get_item(recipe.required_item_id)
+	var weapon_text: String = "missing"
+	var item_text: String = "missing"
+	if weapon != null:
+		weapon_text = "%d/%d" % [weapon.level, weapon.data.max_level]
+	if item != null:
+		item_text = "%d/%d" % [item.level, item.data.max_level]
+	return "%s %s + %s %s" % [String(recipe.weapon_id).capitalize(), weapon_text, String(recipe.required_item_id).replace("_", " ").capitalize(), item_text]
 
 
 func get_item_definition(id: StringName) -> ItemData:

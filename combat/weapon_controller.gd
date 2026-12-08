@@ -5,6 +5,9 @@ extends Node
 @onready var player_health: HealthComponent = $"../HealthComponent"
 @onready var inventory: BuildInventory = $"../BuildInventory"
 @onready var stats: PlayerStats = $"../PlayerStats"
+@onready var movement: Node = $"../MovementController"
+
+var movement_burst_active: bool = false
 
 
 func _physics_process(delta: float) -> void:
@@ -15,10 +18,9 @@ func _physics_process(delta: float) -> void:
 		weapon.tick_cooldown(delta)
 		if weapon.cooldown_remaining <= 0.0 and weapon.attack_behavior != null:
 			ready_weapons.append(weapon)
-	if ready_weapons.is_empty():
-		return
 	var enemies: Array[Node3D] = get_living_enemies()
-	if enemies.is_empty():
+	_handle_movement_burst(enemies)
+	if ready_weapons.is_empty() or enemies.is_empty():
 		return
 	for weapon: WeaponInstance in ready_weapons:
 		if weapon.attack_behavior.execute(self, weapon, enemies):
@@ -54,12 +56,16 @@ func find_nearest_enemy(enemies: Array[Node3D], origin: Vector3, maximum_distanc
 	return nearest
 
 
-func damage_enemy(enemy: Node3D, weapon: WeaponInstance) -> bool:
+func damage_enemy(enemy: Node3D, weapon: WeaponInstance, damage_multiplier: float = 1.0) -> bool:
+	return bool(damage_enemy_result(enemy, weapon, damage_multiplier).get("hit", false))
+
+
+func damage_enemy_result(enemy: Node3D, weapon: WeaponInstance, damage_multiplier: float = 1.0) -> Dictionary:
 	if not is_enemy_alive(enemy):
-		return false
+		return {"hit": false, "critical": false}
 	var health := enemy.get_node("HealthComponent") as HealthComponent
 	var critical: bool = randf() < get_critical_chance(weapon)
-	var final_damage: float = get_damage(weapon)
+	var final_damage: float = get_damage(weapon) * maxf(damage_multiplier, 0.0)
 	if critical:
 		final_damage *= get_critical_multiplier(weapon)
 	if enemy.has_method("get_damage_multiplier"):
@@ -68,9 +74,20 @@ func damage_enemy(enemy: Node3D, weapon: WeaponInstance) -> bool:
 	health.take_damage(final_damage)
 	var actual_damage: float = health_before - health.current_health
 	if actual_damage <= 0.0:
-		return false
+		return {"hit": false, "critical": critical}
 	EventBus.damage_dealt.emit(actual_damage, enemy.global_position, critical)
-	return true
+	return {"hit": true, "critical": critical, "damage": actual_damage}
+
+
+func _handle_movement_burst(enemies: Array[Node3D]) -> void:
+	var active: bool = float(movement.get("dash_timer")) > 0.0 or float(movement.get("slide_timer")) > 0.0
+	if active and not movement_burst_active and not enemies.is_empty():
+		for weapon: WeaponInstance in inventory.weapons:
+			if weapon.special_cooldown_remaining > 0.0 or weapon.attack_behavior == null:
+				continue
+			if weapon.attack_behavior.execute_movement_bonus(self, weapon, enemies):
+				weapon.special_cooldown_remaining = float(weapon.data.attack_parameters.get("movement_bonus_cooldown", 2.0))
+	movement_burst_active = active
 
 
 func get_damage(weapon: WeaponInstance) -> float:
@@ -99,7 +116,7 @@ func get_critical_multiplier(weapon: WeaponInstance) -> float:
 	return maxf(weapon.data.critical_multiplier + level_bonus + stats.get_value(PlayerStats.CRITICAL_MULTIPLIER), 1.0)
 
 
-func spawn_shockwave_effect(radius: float) -> void:
+func spawn_shockwave_effect(radius: float, color: Color = Color(0.35, 0.85, 1.0, 0.8), origin: Vector3 = Vector3.INF) -> void:
 	var ring := MeshInstance3D.new()
 	var mesh := TorusMesh.new()
 	mesh.inner_radius = 0.88
@@ -108,11 +125,11 @@ func spawn_shockwave_effect(radius: float) -> void:
 	var material := StandardMaterial3D.new()
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.albedo_color = Color(0.35, 0.85, 1.0, 0.8)
+	material.albedo_color = color
 	ring.material_override = material
 	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	get_tree().current_scene.add_child(ring)
-	ring.global_position = player.global_position + Vector3.UP * 0.15
+	ring.global_position = (player.global_position if origin == Vector3.INF else origin) + Vector3.UP * 0.15
 	ring.scale = Vector3.ONE * 0.15
 	var tween := ring.create_tween().set_parallel(true)
 	tween.tween_property(ring, "scale", Vector3.ONE * radius, 0.35)
@@ -120,7 +137,7 @@ func spawn_shockwave_effect(radius: float) -> void:
 	tween.chain().tween_callback(ring.queue_free)
 
 
-func spawn_lightning_effect(start: Vector3, finish: Vector3) -> void:
+func spawn_lightning_effect(start: Vector3, finish: Vector3, color: Color = Color(0.7, 0.9, 1.0, 0.95)) -> void:
 	var beam := MeshInstance3D.new()
 	var mesh := BoxMesh.new()
 	var distance: float = start.distance_to(finish)
@@ -129,9 +146,9 @@ func spawn_lightning_effect(start: Vector3, finish: Vector3) -> void:
 	var material := StandardMaterial3D.new()
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.albedo_color = Color(0.7, 0.9, 1.0, 0.95)
+	material.albedo_color = color
 	material.emission_enabled = true
-	material.emission = Color(0.3, 0.7, 1.0)
+	material.emission = color
 	beam.material_override = material
 	beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	get_tree().current_scene.add_child(beam)
