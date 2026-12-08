@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+[ext_resource type="Script" path="res://enemies/enemy_data.gd" id="1"]
+[resource]
+script = ExtResource("1")
+id = &"brute"
+display_name = "Brute"
+category = &"brute"
+base_health = 130.0
+movement_speed = 2.8
+acceleration = 9.0
+contact_damage = 22.0
+attack_cooldown = 1.4
+xp_reward = 14
+knockback_resistance = 0.7
+size = 1.65
+placeholder_color = Color(0.38, 0.035, 0.045, 1)
+spawn_weight = 0.45
+minimum_spawn_time = 300.0
+health_scaling = 1.25
+damage_scaling = 1.15
+speed_scaling = 0.8

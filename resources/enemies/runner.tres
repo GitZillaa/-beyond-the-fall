@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+[ext_resource type="Script" path="res://enemies/enemy_data.gd" id="1"]
+[resource]
+script = ExtResource("1")
+id = &"runner"
+display_name = "Runner"
+category = &"runner"
+base_health = 24.0
+movement_speed = 8.5
+acceleration = 24.0
+contact_damage = 6.0
+attack_cooldown = 0.8
+xp_reward = 6
+knockback_resistance = 0.0
+size = 0.72
+placeholder_color = Color(0.58, 0.2, 0.82, 1)
+spawn_weight = 0.8
+minimum_spawn_time = 120.0
+health_scaling = 0.9
+damage_scaling = 0.9
+speed_scaling = 1.1

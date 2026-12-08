@@ -1,166 +1,142 @@
-
+class_name EnemySpawner
 extends Node
 
-@export_group("Enemy Scene")
-@export var enemy_scene: PackedScene = preload(
-	"res://enemies/basic_enemy.tscn"
-)
-
-@export_group("Spawn Settings")
-@export var spawning_enabled: bool = true
-@export var spawn_interval: float = 2.0
-@export var minimum_spawn_interval: float = 0.6
+@export var enemy_scene: PackedScene = preload("res://enemies/basic_enemy.tscn")
+@export var enemy_definitions: Array[EnemyData] = [
+	preload("res://resources/enemies/grunt.tres"),
+	preload("res://resources/enemies/runner.tres"),
+	preload("res://resources/enemies/brute.tres"),
+	preload("res://resources/enemies/jumper.tres"),
+]
+@export_group("Spawn Area")
 @export var minimum_spawn_distance: float = 10.0
-@export var maximum_spawn_distance: float = 16.0
-@export var initial_enemy_limit: int = 8
-@export var maximum_enemy_limit: int = 40
+@export var maximum_spawn_distance: float = 18.0
+@export var maximum_height_difference: float = 8.0
+@export_range(1, 32, 1) var position_attempts: int = 8
+@export var collision_mask: int = 1
 
-@export_group("Difficulty")
-@export var difficulty_step_seconds: float = 30.0
-@export var enemy_limit_increase: int = 4
-@export var interval_reduction: float = 0.2
+var spawn_timer: float = 0.5
+var total_spawned: int = 0
 
 @onready var entities: Node3D = $"../../Entities"
 @onready var player: CharacterBody3D = $"../../Entities/Player"
 @onready var player_health: HealthComponent = $"../../Entities/Player/HealthComponent"
-
-var elapsed_time: float = 0.0
-var spawn_timer: float = 0.5
-var total_spawned: int = 0
+@onready var game_manager: GameManager = $"../GameManager"
+@onready var difficulty_director: DifficultyDirector = $"../DifficultyDirector"
 
 
 func _ready() -> void:
-
 	print("[EnemySpawner] Initialized")
 
 
 func _physics_process(delta: float) -> void:
-
-	if not spawning_enabled:
+	if not game_manager.run_active or game_manager.current_state != GameManager.GameState.PLAYING:
 		return
-
 	if player_health.is_dead:
 		return
-
-	elapsed_time += delta
 	spawn_timer -= delta
-
 	if spawn_timer > 0.0:
 		return
-
-	spawn_timer = get_current_spawn_interval()
-
-	var active_enemies: int = get_tree().get_nodes_in_group(
-		"enemies"
-	).size()
-
-	if active_enemies >= get_current_enemy_limit():
+	var values: Dictionary = difficulty_director.get_values()
+	spawn_timer = maxf(float(values.get("spawn_interval", 2.0)), 0.1)
+	if get_tree().get_nodes_in_group("enemies").size() >= int(values.get("enemy_limit", 8)):
 		return
-
 	try_spawn_enemy()
 
 
-func get_difficulty_level() -> int:
-
-	return floori(
-		elapsed_time / maxf(difficulty_step_seconds, 1.0)
-	)
-
-
-func get_current_enemy_limit() -> int:
-
-	return mini(
-		initial_enemy_limit
-		+ get_difficulty_level() * enemy_limit_increase,
-		maximum_enemy_limit
-	)
+func reset_for_run() -> void:
+	spawn_timer = 0.5
+	total_spawned = 0
+	difficulty_director.reset_for_run()
 
 
-func get_current_spawn_interval() -> float:
+func try_spawn_enemy(forced_id: StringName = &"") -> bool:
+	var definition: EnemyData = _get_definition(forced_id) if forced_id != StringName() else _choose_enemy_data()
+	if definition == null:
+		return false
+	for _attempt: int in range(position_attempts):
+		var spawn_position: Variant = _find_spawn_position(definition)
+		if spawn_position != null:
+			_spawn_enemy(definition, spawn_position as Vector3)
+			return true
+	return false
 
-	return maxf(
-		spawn_interval
-		- get_difficulty_level() * interval_reduction,
-		minimum_spawn_interval
-	)
+
+func spawn_debug_enemy(id: StringName) -> bool:
+	if not OS.is_debug_build() or not game_manager.run_active:
+		return false
+	return try_spawn_enemy(id)
 
 
-func try_spawn_enemy() -> void:
-
-	# Mehrere Positionen versuchen
-	for attempt in range(8):
-
-		var angle: float = randf_range(0.0, TAU)
-
-		var distance: float = randf_range(
-			minimum_spawn_distance,
-			maximum_spawn_distance
-		)
-
-		var offset := Vector3(
-			cos(angle) * distance,
-			0.0,
-			sin(angle) * distance
-		)
-
-		var candidate: Vector3 = player.global_position + offset
-
-		# Boden unter dem Spawnpunkt suchen
-		var ray_start := candidate + Vector3.UP * 8.0
-		var ray_end := candidate + Vector3.DOWN * 12.0
-
-		var query := PhysicsRayQueryParameters3D.create(
-			ray_start,
-			ray_end,
-			1
-		)
-
-		var space_state := player.get_world_3d().direct_space_state
-		var result := space_state.intersect_ray(query)
-
-		if result.is_empty():
+func _choose_enemy_data() -> EnemyData:
+	var elapsed: float = difficulty_director.get_elapsed_time()
+	var unlock_scale: float = difficulty_director.get_profile().duration_seconds / 1800.0
+	var candidates: Array[EnemyData] = []
+	var weights: Array[float] = []
+	var total_weight: float = 0.0
+	for definition: EnemyData in enemy_definitions:
+		if elapsed < definition.minimum_spawn_time * unlock_scale:
 			continue
-
-		var surface_normal: Vector3 = result["normal"]
-
-		# Keine steilen Flaechen
-		if surface_normal.y < 0.7:
+		var weight: float = definition.spawn_weight * difficulty_director.get_enemy_weight(definition.category)
+		if weight <= 0.0:
 			continue
-
-		# Nicht auf anderen Charakteren spawnen
-		if result["collider"] is CharacterBody3D:
-			continue
-
-		var spawn_position: Vector3 = result["position"]
-
-		# Zu grosse Hoehenunterschiede vermeiden
-		if absf(spawn_position.y - player.global_position.y) > 3.0:
-			continue
-
-		spawn_position.y += 0.65
-
-		spawn_enemy(spawn_position)
-
-		return
+		candidates.append(definition)
+		weights.append(weight)
+		total_weight += weight
+	if candidates.is_empty():
+		return null
+	var roll: float = game_manager.rng.randf_range(0.0, total_weight)
+	for i: int in range(candidates.size()):
+		roll -= weights[i]
+		if roll <= 0.0:
+			return candidates[i]
+	return candidates.back()
 
 
-func spawn_enemy(spawn_position: Vector3) -> void:
+func _find_spawn_position(definition: EnemyData) -> Variant:
+	var angle: float = game_manager.rng.randf_range(0.0, TAU)
+	var distance: float = game_manager.rng.randf_range(minimum_spawn_distance, maximum_spawn_distance)
+	var candidate := player.global_position + Vector3(cos(angle) * distance, 0.0, sin(angle) * distance)
+	var ray_start := candidate + Vector3.UP * 12.0
+	var ray_end := candidate + Vector3.DOWN * 20.0
+	var ray_query := PhysicsRayQueryParameters3D.create(ray_start, ray_end, collision_mask)
+	ray_query.exclude = [player.get_rid()]
+	var space_state := player.get_world_3d().direct_space_state
+	var result: Dictionary = space_state.intersect_ray(ray_query)
+	if result.is_empty() or float((result["normal"] as Vector3).y) < 0.7:
+		return null
+	var ground_position: Vector3 = result["position"]
+	if absf(ground_position.y - player.global_position.y) > maximum_height_difference:
+		return null
+	var radius: float = maxf(definition.size * 0.42, 0.3)
+	var shape := SphereShape3D.new()
+	shape.radius = radius
+	var shape_query := PhysicsShapeQueryParameters3D.new()
+	shape_query.shape = shape
+	shape_query.collision_mask = collision_mask
+	shape_query.exclude = [player.get_rid()]
+	shape_query.transform = Transform3D(Basis.IDENTITY, ground_position + Vector3.UP * (radius + 0.12))
+	if not space_state.intersect_shape(shape_query, 1).is_empty():
+		return null
+	return ground_position + Vector3.UP * (definition.size * 0.5 + 0.08)
 
-	var enemy := enemy_scene.instantiate() as CharacterBody3D
 
+func _spawn_enemy(definition: EnemyData, spawn_position: Vector3) -> void:
+	var enemy := enemy_scene.instantiate() as BasicEnemy
 	if enemy == null:
 		return
-
+	var values: Dictionary = difficulty_director.get_values()
+	var profile: DifficultyProfile = difficulty_director.get_profile()
+	var elite: bool = game_manager.rng.randf() < float(values.get("elite_chance", 0.0))
+	enemy.target = player
+	enemy.configure(definition, values, elite, profile)
 	enemy.position = entities.to_local(spawn_position)
-
-	enemy.set("target", player)
-
 	entities.add_child(enemy)
-
 	total_spawned += 1
 
-	print(
-		"[EnemySpawner] Spawned: ", total_spawned,
-		" | Limit: ", get_current_enemy_limit(),
-		" | Difficulty: ", get_difficulty_level()
-	)
+
+func _get_definition(id: StringName) -> EnemyData:
+	for definition: EnemyData in enemy_definitions:
+		if definition.id == id:
+			return definition
+	return null

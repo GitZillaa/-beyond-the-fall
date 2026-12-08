@@ -1,13 +1,15 @@
 [gd_scene format=3 uid="uid://27rbvpwgr43l"]
 
 [ext_resource type="PackedScene" uid="uid://ceyta5f7avvxx" path="res://player/player.tscn" id="1_xiose"]
-[ext_resource type="Script" uid="uid://by32x1mfmx18w" path="res://development/combat_test.gd" id="2_3gdo0"]
 [ext_resource type="Script" uid="uid://cqwi2c7xp1jqj" path="res://effects/speed_vision_controller.gd" id="2_r77kf"]
-[ext_resource type="PackedScene" uid="uid://bd34t6o7m3vmx" path="res://enemies/basic_enemy.tscn" id="2_xa854"]
 [ext_resource type="Script" uid="uid://b1r8lspw745eo" path="res://ui/health_hud.gd" id="3_csopv"]
 [ext_resource type="Script" uid="uid://uh3phmleyvtd" path="res://effects/combat_feedback.gd" id="3_kagtj"]
 [ext_resource type="Script" uid="uid://dgffr33iubxpa" path="res://enemies/enemy_spawner.gd" id="5_cus2n"]
 [ext_resource type="Script" uid="uid://cuci7dkxovl45" path="res://ui/upgrade_menu.gd" id="8_brq4u"]
+[ext_resource type="Script" uid="uid://buw6gnpagq0n6" path="res://core/game-manager.gd" id="9_manager"]
+[ext_resource type="Script" uid="uid://svbnf18hlgm3" path="res://enemies/difficulty_director.gd" id="10_director"]
+[ext_resource type="Script" uid="uid://bvykfk5mjn5mm" path="res://ui/run_flow_ui.gd" id="11_run_ui"]
+[ext_resource type="Script" uid="uid://bdn6hdjwgg7gb" path="res://ui/debug_overlay.gd" id="12_debug"]
 
 [node name="Main" type="Node3D" unique_id=1880906433]
 
@@ -41,16 +43,16 @@ size = Vector3(5, 1.5, 5)
 
 [node name="Player" parent="Entities" unique_id=2114145567 instance=ExtResource("1_xiose")]
 
-[node name="enemy" parent="Entities" unique_id=1453097267 instance=ExtResource("2_xa854")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.5, 0)
-
 [node name="Effects" type="Node3D" parent="." unique_id=1429022692]
 script = ExtResource("3_kagtj")
 
 [node name="Systems" type="Node" parent="." unique_id=1009373130]
 
-[node name="CombatTest" type="Node" parent="Systems" unique_id=318375237]
-script = ExtResource("2_3gdo0")
+[node name="GameManager" type="Node" parent="Systems" unique_id=1772708180]
+script = ExtResource("9_manager")
+
+[node name="DifficultyDirector" type="Node" parent="Systems" unique_id=1891308223]
+script = ExtResource("10_director")
 
 [node name="EnemySpawner" type="Node" parent="Systems" unique_id=638414812]
 script = ExtResource("5_cus2n")
@@ -64,3 +66,9 @@ script = ExtResource("2_r77kf")
 
 [node name="UpgradeMenu" type="CanvasLayer" parent="." unique_id=1788581587]
 script = ExtResource("8_brq4u")
+
+[node name="RunFlowUI" type="CanvasLayer" parent="." unique_id=548558288]
+script = ExtResource("11_run_ui")
+
+[node name="DebugOverlay" type="CanvasLayer" parent="." unique_id=311169040]
+script = ExtResource("12_debug")
