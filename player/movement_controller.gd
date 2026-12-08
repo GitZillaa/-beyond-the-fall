@@ -1,6 +1,9 @@
 class_name MovementController
 extends Node
 
+signal ground_slide_started(direction: Vector3)
+signal glide_state_changed(remaining: float, maximum: float, active: bool)
+
 enum MovementState { GROUNDED, AIRBORNE, SPRINT, SLIDE, DASH, WALLRUN, WALLRIDE, WALLJUMP, VAULT, MANTLE }
 
 @export_group("Movement")
@@ -10,21 +13,26 @@ enum MovementState { GROUNDED, AIRBORNE, SPRINT, SLIDE, DASH, WALLRUN, WALLRIDE,
 @export var deceleration: float = 25.0
 @export var air_acceleration: float = 12.0
 @export var speed_multiplier: float = 1.0
+@export var knockback_multiplier: float = 1.0
+@export var air_control_multiplier: float = 1.0
 @export_group("Jump")
 @export var gravity: float = 22.0
 @export var jump_force: float = 9.0
 @export var double_jump_force: float = 8.5
 @export var max_jumps: int = 2
+@export var jump_height_multiplier: float = 1.0
 @export var coyote_time: float = 0.30
 @export var jump_buffer_time: float = 0.15
 @export_group("Slide")
 @export var slide_speed: float = 16.0
 @export var slide_duration: float = 0.65
 @export var slide_friction: float = 8.0
+@export var slide_distance_multiplier: float = 1.0
 @export_group("Dash")
 @export var dash_speed: float = 28.0
 @export var dash_duration: float = 0.22
 @export var dash_cooldown: float = 0.8
+@export var dash_cooldown_multiplier: float = 1.0
 @export var max_air_dashes: int = 1
 @export_group("Wall Movement")
 @export var wall_run_speed: float = 14.0
@@ -54,6 +62,10 @@ enum MovementState { GROUNDED, AIRBORNE, SPRINT, SLIDE, DASH, WALLRUN, WALLRIDE,
 @export var mantle_max_height: float = 2.5
 @export var mantle_detection_distance: float = 1.1
 @export var mantle_duration: float = 0.48
+@export_group("Character Ability")
+@export var glide_enabled: bool = false
+@export var glide_max_duration: float = 5.0
+@export_range(0.0, 1.0, 0.05) var glide_fall_speed_ratio: float = 0.2
 
 var current_state: MovementState = MovementState.AIRBORNE
 var jumps_used: int = 0
@@ -80,6 +92,8 @@ var special_duration: float = 0.0
 var special_start: Vector3 = Vector3.ZERO
 var special_target: Vector3 = Vector3.ZERO
 var special_forward: Vector3 = Vector3.ZERO
+var glide_remaining: float = 5.0
+var gliding: bool = false
 
 @onready var player: CharacterBody3D = get_parent()
 @onready var camera_pivot: Node3D = player.get_node("CameraPivot")
@@ -170,7 +184,27 @@ func _update_timers(delta: float, grounded: bool) -> void:
 	else:
 		air_time += delta
 		coyote_timer = maxf(coyote_timer - delta, 0.0)
-		player.velocity.y -= gravity * delta
+		var can_glide: bool = (
+			glide_enabled
+			and player.velocity.y < 0.0
+			and glide_remaining > 0.0
+			and Input.is_action_pressed("jump")
+			and not Input.is_action_just_pressed("jump")
+			and dash_timer <= 0.0
+			and current_state not in [MovementState.WALLRUN, MovementState.WALLRIDE, MovementState.WALLJUMP, MovementState.VAULT, MovementState.MANTLE]
+		)
+		gliding = can_glide
+		if gliding:
+			glide_remaining = maxf(glide_remaining - delta, 0.0)
+			player.velocity.y = maxf(player.velocity.y, -gravity * glide_fall_speed_ratio)
+		else:
+			player.velocity.y -= gravity * delta
+		glide_state_changed.emit(glide_remaining, glide_max_duration, gliding)
+	if grounded:
+		gliding = false
+		if glide_enabled and glide_remaining < glide_max_duration:
+			glide_remaining = glide_max_duration
+			glide_state_changed.emit(glide_remaining, glide_max_duration, false)
 
 
 func get_move_direction() -> Vector3:
@@ -186,7 +220,7 @@ func handle_movement(direction: Vector3, grounded: bool, delta: float) -> void:
 	var target_speed: float = sprint_speed if Input.is_action_pressed("sprint") else walk_speed
 	target_speed *= speed_multiplier
 	var horizontal := Vector3(player.velocity.x, 0.0, player.velocity.z)
-	var rate: float = air_acceleration if not grounded else (deceleration if direction.length() < 0.01 else acceleration)
+	var rate: float = air_acceleration * air_control_multiplier if not grounded else (deceleration if direction.length() < 0.01 else acceleration)
 	horizontal = horizontal.move_toward(direction * target_speed, rate * delta)
 	player.velocity.x = horizontal.x
 	player.velocity.z = horizontal.z
@@ -194,7 +228,7 @@ func handle_movement(direction: Vector3, grounded: bool, delta: float) -> void:
 
 func handle_jump(grounded: bool) -> bool:
 	if grounded or coyote_timer > 0.0:
-		player.velocity.y = jump_force
+		player.velocity.y = jump_force * sqrt(jump_height_multiplier)
 		jumps_used = 1
 		coyote_timer = 0.0
 		air_time = 0.0
@@ -202,7 +236,7 @@ func handle_jump(grounded: bool) -> bool:
 		return true
 	jumps_used = maxi(jumps_used, 1)
 	if jumps_used < max_jumps:
-		player.velocity.y = double_jump_force
+		player.velocity.y = double_jump_force * sqrt(jump_height_multiplier)
 		jumps_used += 1
 		return true
 	return false
@@ -211,12 +245,13 @@ func handle_jump(grounded: bool) -> bool:
 func start_slide(direction: Vector3) -> void:
 	slide_direction = direction.normalized()
 	slide_timer = slide_duration
-	current_slide_speed = maxf(Vector2(player.velocity.x, player.velocity.z).length(), slide_speed * speed_multiplier)
+	current_slide_speed = maxf(Vector2(player.velocity.x, player.velocity.z).length(), slide_speed * speed_multiplier) * slide_distance_multiplier
+	ground_slide_started.emit(slide_direction)
 
 
 func handle_slide(delta: float) -> void:
 	slide_timer = maxf(slide_timer - delta, 0.0)
-	current_slide_speed = move_toward(current_slide_speed, 0.0, slide_friction * delta)
+	current_slide_speed = move_toward(current_slide_speed, 0.0, slide_friction * slide_distance_multiplier * delta)
 	player.velocity.x = slide_direction.x * current_slide_speed
 	player.velocity.z = slide_direction.z * current_slide_speed
 	if not player.is_on_floor():
@@ -233,7 +268,7 @@ func start_dash(direction: Vector3, grounded: bool) -> void:
 		direction.y = 0.0
 	dash_direction = direction.normalized()
 	dash_timer = dash_duration
-	dash_cooldown_timer = dash_cooldown
+	dash_cooldown_timer = dash_cooldown * dash_cooldown_multiplier
 	slide_timer = 0.0
 	player.velocity.y = 0.0
 	if not grounded:
@@ -337,7 +372,7 @@ func start_wall_jump(wall_normal: Vector3) -> void:
 	slide_timer = 0.0
 	var tangent_velocity: Vector3 = Vector3(player.velocity.x, 0.0, player.velocity.z).slide(wall_normal)
 	var launch_velocity: Vector3 = tangent_velocity * 0.75 + wall_normal * wall_jump_push
-	player.velocity = Vector3(launch_velocity.x, wall_jump_force, launch_velocity.z)
+	player.velocity = Vector3(launch_velocity.x, wall_jump_force * sqrt(jump_height_multiplier), launch_velocity.z)
 	jumps_used = 1
 	wall_time_left = wall_run_duration
 	wall_jump_lock = wall_jump_lock_duration
@@ -438,7 +473,12 @@ func cancel_actions() -> void:
 	slide_timer = 0.0
 	special_timer = 0.0
 	wall_jump_lock = 0.0
+	gliding = false
 	current_state = MovementState.AIRBORNE
+
+
+func apply_knockback(force: Vector3) -> void:
+	player.velocity += force * knockback_multiplier
 
 
 func reset_for_run() -> void:
@@ -454,6 +494,16 @@ func reset_for_run() -> void:
 	detected_wall_normal = Vector3.ZERO
 	wall_rejection_reason = "reset"
 	traversal_rejection_reason = "reset"
+	gliding = false
+	glide_remaining = glide_max_duration
+	glide_state_changed.emit(glide_remaining, glide_max_duration, false)
+
+
+func configure_glide(enabled: bool) -> void:
+	glide_enabled = enabled
+	gliding = false
+	glide_remaining = glide_max_duration
+	glide_state_changed.emit(glide_remaining, glide_max_duration, false)
 
 
 func report_speed() -> void:

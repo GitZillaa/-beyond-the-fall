@@ -8,6 +8,9 @@ extends CanvasLayer
 @onready var weapon_controller: WeaponController = $"../Entities/Player/WeaponController"
 @onready var game_manager: GameManager = $"../Systems/GameManager"
 @onready var consumables: ConsumableController = $"../Entities/Player/ConsumableController"
+@onready var movement: MovementController = $"../Entities/Player/MovementController"
+@onready var arcana: ArcanaController = $"../Entities/Player/ArcanaController"
+@onready var zapper: ZapperController = $"../Entities/Player/ZapperController"
 
 var health_bar: ProgressBar
 var health_label: Label
@@ -31,6 +34,9 @@ var gold_label: Label
 var consumable_labels: Array[Label] = []
 var active_effects_label: Label
 var fusion_banner: Label
+var glide_label: Label
+var arcana_status_label: Label
+var zapper_status_label: Label
 
 # Shared HUD layout and styles. No gameplay state is stored here.
 const HUD_MARGIN: float = 16.0
@@ -82,6 +88,18 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if glide_label != null:
+		glide_label.visible = movement.glide_enabled
+		if glide_label.visible:
+			glide_label.text = "GLIDE  %.1f / %.1fs%s" % [movement.glide_remaining, movement.glide_max_duration, "  ACTIVE" if movement.gliding else ""]
+	if arcana_status_label != null:
+		arcana_status_label.visible = arcana.active
+		if arcana_status_label.visible:
+			arcana_status_label.text = "OVERFLOW  %.1fs" % arcana.overflow_remaining if arcana.overflow_active else "OVERFLOW  %d / %d KILLS" % [arcana.kill_charge, arcana.kills_required]
+	if zapper_status_label != null:
+		zapper_status_label.visible = zapper.active
+		if zapper_status_label.visible:
+			zapper_status_label.text = "STATIC CHARGE  %d%%" % floori(zapper.static_charge)
 	cooldown_refresh -= delta
 	if cooldown_refresh <= 0.0:
 		cooldown_refresh = 0.1
@@ -137,6 +155,16 @@ func create_player_status_display() -> void:
 	layout.add_child(xp_label)
 	xp_bar = _make_bar(Vector2(0, 4), Color("#40C8E8"), 1)
 	layout.add_child(xp_bar)
+
+	glide_label = _make_text(11, HUD_CYAN)
+	glide_label.hide()
+	layout.add_child(glide_label)
+	arcana_status_label = _make_text(11, Color("#B48CFF"))
+	arcana_status_label.hide()
+	layout.add_child(arcana_status_label)
+	zapper_status_label = _make_text(11, Color("#77DFFF"))
+	zapper_status_label.hide()
+	layout.add_child(zapper_status_label)
 
 
 func create_boss_display() -> void:

@@ -130,4 +130,19 @@ entries = Array[Dictionary]([{
 "kind": 6,
 "rarity": 2,
 "weight": 3.0
+}, {
+"id": &"mudball",
+"kind": 4,
+"rarity": 1,
+"weight": 8.0
+}, {
+"id": &"wind_blades",
+"kind": 4,
+"rarity": 1,
+"weight": 8.0
+}, {
+"id": &"arcane_orb",
+"kind": 4,
+"rarity": 1,
+"weight": 8.0
 }])

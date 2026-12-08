@@ -9,6 +9,7 @@ id = &"thunderstorm"
 display_name = "Thunderstorm"
 description = "Ultra: branching lightning gains bounded extra strikes on critical hits."
 rarity = &"legendary"
+allowed_character_ids = Array[StringName]([&"zapper"])
 base_damage = 15.0
 attack_interval = 1.35
 attack_range = 9.0

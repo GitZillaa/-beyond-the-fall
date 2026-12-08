@@ -9,6 +9,7 @@ id = &"chain_lightning"
 display_name = "Chain Lightning"
 description = "Arcs between several nearby enemies."
 rarity = &"rare"
+allowed_character_ids = Array[StringName]([&"zapper"])
 base_damage = 7.0
 attack_interval = 1.6
 attack_range = 7.0

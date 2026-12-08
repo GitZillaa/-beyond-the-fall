@@ -1,7 +1,8 @@
-[gd_scene format=3 uid="uid://bd34t6o7m3vmx"]
+[gd_scene load_steps=7 format=3 uid="uid://bd34t6o7m3vmx"]
 
 [ext_resource type="Script" uid="uid://b7qspc2bi5144" path="res://enemies/basic_enemy.gd" id="1_6ofcp"]
 [ext_resource type="Script" uid="uid://krk7e1qasx6c" path="res://combat/health_component.gd" id="1_ubayq"]
+[ext_resource type="Script" path="res://combat/status_effect_controller.gd" id="3_status"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_g4v7s"]
 
@@ -24,3 +25,6 @@ metadata/_custom_type_script = "uid://krk7e1qasx6c"
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1797548443]
 mesh = SubResource("BoxMesh_g4v7s")
+
+[node name="StatusEffectController" type="Node" parent="."]
+script = ExtResource("3_status")

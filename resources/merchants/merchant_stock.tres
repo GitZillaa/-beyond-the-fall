@@ -192,4 +192,22 @@ entries = Array[Dictionary]([{
 "kind": 6,
 "rarity": 3,
 "weight": 6.0
+}, {
+"base_price": 38,
+"id": &"mudball",
+"kind": 4,
+"rarity": 2,
+"weight": 9.0
+}, {
+"base_price": 38,
+"id": &"wind_blades",
+"kind": 4,
+"rarity": 2,
+"weight": 9.0
+}, {
+"base_price": 38,
+"id": &"arcane_orb",
+"kind": 4,
+"rarity": 2,
+"weight": 9.0
 }])

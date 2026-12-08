@@ -13,6 +13,7 @@ func roll_rewards(player: CharacterBody3D, rng: RandomNumberGenerator, count: in
 	for entry: Dictionary in entries:
 		if _is_valid(entry, player):
 			candidates.append(entry)
+	_append_character_weapon_candidates(candidates, player)
 	var result: Array[Dictionary] = []
 	while not candidates.is_empty() and result.size() < count:
 		var selected: Dictionary = _weighted_pick(candidates, rng)
@@ -26,6 +27,26 @@ func roll_rewards(player: CharacterBody3D, rng: RandomNumberGenerator, count: in
 		while not reusable.is_empty() and result.size() < count:
 			result.append(_make_roll(_weighted_pick(reusable, rng), rng))
 	return result
+
+
+func _append_character_weapon_candidates(candidates: Array[Dictionary], player: CharacterBody3D) -> void:
+	var inventory := player.get_node_or_null("BuildInventory") as BuildInventory
+	if inventory == null:
+		return
+	for definition: WeaponData in BuildInventory.WEAPON_DEFINITIONS:
+		if definition.allowed_character_ids.is_empty() or not definition.is_available_to(inventory.active_character_id):
+			continue
+		var kind: int = RewardKind.NEW_WEAPON if inventory.get_weapon(definition.id) == null else RewardKind.WEAPON_UPGRADE
+		var duplicate: bool = false
+		for entry: Dictionary in candidates:
+			if entry.get("id", &"") == definition.id and int(entry.get("kind", -1)) == kind:
+				duplicate = true
+				break
+		if duplicate:
+			continue
+		var generated := {"id": definition.id, "kind": kind, "rarity": Rarity.RARE if definition.rarity == &"rare" else Rarity.UNCOMMON, "weight": 7.0, "base_price": 48 if kind == RewardKind.NEW_WEAPON else 38}
+		if _is_valid(generated, player):
+			candidates.append(generated)
 
 
 func apply_reward(reward: Dictionary, player: CharacterBody3D, game_manager: GameManager, replacement_slot: int = -1) -> bool:

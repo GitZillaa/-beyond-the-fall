@@ -14,7 +14,7 @@ enum GameState {
 signal state_changed(previous: GameState, current: GameState)
 
 @export var debug_start_loadout: bool = false
-@export var debug_unlock_all_characters: bool = false
+@export var debug_unlock_all_characters: bool = true
 @export var character_definitions: Array[CharacterData] = [
 	preload("res://resources/characters/mudling.tres"),
 	preload("res://resources/characters/drifter.tres"),

@@ -6,10 +6,11 @@
 script = ExtResource("1")
 id = &"drifter"
 display_name = "Drifter"
-description = "A fragile wanderer awaiting a future specialty."
-starting_weapon_id = &"pulse"
+description = "An agile aerial fighter who glides above danger and commands wind blades."
+starting_weapon_id = &"wind_blades"
 base_stats = {&"max_health": 80.0, &"health_regeneration": 0.4}
-stat_modifiers = {}
-advantages = PackedStringArray("Future mobility specialist")
-disadvantages = PackedStringArray("80 HP", "Low regeneration")
+stat_modifiers = {&"movement_speed": 0.1, &"air_control": 0.25, &"knockback_taken": 0.25}
+special_ability_id = &"air_glide"
+advantages = PackedStringArray("+10% movement speed", "+25% air control", "Air Glide")
+disadvantages = PackedStringArray("80 HP", "+25% knockback taken", "Low regeneration")
 unlocked_by_default = false

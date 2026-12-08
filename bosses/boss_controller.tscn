@@ -1,7 +1,8 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://bosses/boss_controller.gd" id="1"]
 [ext_resource type="Script" path="res://combat/health_component.gd" id="2"]
+[ext_resource type="Script" path="res://combat/status_effect_controller.gd" id="3"]
 
 [sub_resource type="BoxShape3D" id="1"]
 resource_local_to_scene = true
@@ -24,3 +25,7 @@ mesh = SubResource("2")
 
 [node name="HealthComponent" type="Node" parent="."]
 script = ExtResource("2")
+
+[node name="StatusEffectController" type="Node" parent="."]
+script = ExtResource("3")
+slow_resistance = 0.6

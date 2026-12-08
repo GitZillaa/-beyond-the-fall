@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=3 format=3]
+[ext_resource type="Script" path="res://combat/weapon_data.gd" id="1"]
+[ext_resource type="Script" path="res://combat/attacks/character_exclusive_attack.gd" id="2"]
+[resource]
+script = ExtResource("1")
+id = &"angry_turnip"
+display_name = "Angry Turnip"
+description = "A bouncing turnip grows angrier with every hit, then explodes."
+rarity = &"uncommon"
+allowed_character_ids = Array[StringName]([&"mudling"])
+base_damage = 13.0
+attack_interval = 2.2
+attack_range = 14.0
+attack_type = &"angry_turnip"
+attack_script = ExtResource("2")
+max_level = 5
+damage_per_level = 0.2
+attack_speed_per_level = 0.05

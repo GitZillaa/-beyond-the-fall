@@ -6,10 +6,11 @@
 script = ExtResource("1")
 id = &"arcana"
 display_name = "Arcana"
-description = "An arcane vessel awaiting a future specialty."
-starting_weapon_id = &"pulse"
+description = "A fragile arcane glass cannon whose kills unleash a powerful overflow."
+starting_weapon_id = &"arcane_orb"
 base_stats = {&"max_health": 75.0, &"health_regeneration": 0.5}
-stat_modifiers = {}
-advantages = PackedStringArray("Future ability specialist")
-disadvantages = PackedStringArray("Lowest health")
+stat_modifiers = {&"weapon_damage": 0.15, &"weapon_range": 0.2, &"critical_chance": 0.05, &"movement_speed": -0.1, &"dash_cooldown": 0.3}
+special_ability_id = &"arcane_overflow"
+advantages = PackedStringArray("+15% weapon damage", "+20% range", "+5% critical chance", "Arcane Overflow")
+disadvantages = PackedStringArray("75 HP", "-10% movement speed", "+30% dash cooldown")
 unlocked_by_default = false

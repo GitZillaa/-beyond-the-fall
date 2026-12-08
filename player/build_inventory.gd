@@ -7,6 +7,17 @@ signal inventory_changed
 @export_range(1, 12, 1) var item_slot_count: int = 4
 
 const WEAPON_DEFINITIONS: Array[WeaponData] = [
+	preload("res://resources/weapons/mudball.tres"),
+	preload("res://resources/weapons/wind_blades.tres"),
+	preload("res://resources/weapons/arcane_orb.tres"),
+	preload("res://resources/weapons/angry_turnip.tres"),
+	preload("res://resources/weapons/pocket_mole.tres"),
+	preload("res://resources/weapons/paper_squadron.tres"),
+	preload("res://resources/weapons/killer_kite.tres"),
+	preload("res://resources/weapons/deck_of_chaos.tres"),
+	preload("res://resources/weapons/arcane_familiar.tres"),
+	preload("res://resources/weapons/battery_bomb.tres"),
+	preload("res://resources/weapons/static_fur.tres"),
 	preload("res://resources/weapons/pulse.tres"),
 	preload("res://resources/weapons/shockwave.tres"),
 	preload("res://resources/weapons/chain_lightning.tres"),

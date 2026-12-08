@@ -6,10 +6,11 @@
 script = ExtResource("1")
 id = &"zapper"
 display_name = "Zapper"
-description = "An electrical fighter awaiting a future specialty."
-starting_weapon_id = &"pulse"
+description = "A fast electrical fighter who turns travelled distance into destructive static charge."
+starting_weapon_id = &"chain_lightning"
 base_stats = {&"max_health": 85.0, &"health_regeneration": 0.4}
-stat_modifiers = {}
-advantages = PackedStringArray("Future electrical specialist")
-disadvantages = PackedStringArray("Low health", "Low regeneration")
+stat_modifiers = {&"movement_speed": 0.15, &"attack_speed": 0.2, &"electric_damage": 0.1}
+special_ability_id = &"static_charge"
+advantages = PackedStringArray("+15% movement speed", "+20% attack speed", "+10% electrical damage", "Static Charge")
+disadvantages = PackedStringArray("85 HP", "Stationary attack-speed penalty")
 unlocked_by_default = false

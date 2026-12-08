@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=3 format=3]
+[ext_resource type="Script" path="res://combat/weapon_data.gd" id="1"]
+[ext_resource type="Script" path="res://combat/attacks/character_exclusive_attack.gd" id="2"]
+[resource]
+script = ExtResource("1")
+id = &"deck_of_chaos"
+display_name = "Deck of Chaos"
+description = "Four magical suits heal, critically strike, explode, or pierce."
+rarity = &"uncommon"
+allowed_character_ids = Array[StringName]([&"arcana"])
+base_damage = 16.0
+attack_interval = 1.1
+attack_range = 16.0
+attack_type = &"deck_of_chaos"
+attack_script = ExtResource("2")
+max_level = 5
+damage_per_level = 0.18
+attack_speed_per_level = 0.05

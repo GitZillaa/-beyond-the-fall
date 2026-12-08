@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=3 format=3]
+[ext_resource type="Script" path="res://combat/weapon_data.gd" id="1"]
+[ext_resource type="Script" path="res://combat/attacks/character_exclusive_attack.gd" id="2"]
+[resource]
+script = ExtResource("1")
+id = &"paper_squadron"
+display_name = "Paper Squadron"
+description = "Homing paper planes pierce enemies and accelerate after longer airtime."
+rarity = &"uncommon"
+allowed_character_ids = Array[StringName]([&"drifter"])
+base_damage = 14.0
+attack_interval = 1.35
+attack_range = 18.0
+attack_type = &"paper_squadron"
+attack_script = ExtResource("2")
+max_level = 5
+damage_per_level = 0.18
+attack_speed_per_level = 0.06

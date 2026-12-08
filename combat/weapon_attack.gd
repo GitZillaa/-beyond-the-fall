@@ -1,6 +1,9 @@
 class_name WeaponAttack
 extends RefCounted
 
+func tick(_controller: WeaponController, _weapon: WeaponInstance, _delta: float) -> void:
+	pass
+
 
 func execute(
 	_controller: WeaponController,

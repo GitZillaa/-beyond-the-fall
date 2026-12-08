@@ -16,6 +16,8 @@ func _physics_process(delta: float) -> void:
 	var ready_weapons: Array[WeaponInstance] = []
 	for weapon: WeaponInstance in inventory.weapons:
 		weapon.tick_cooldown(delta)
+		if weapon.attack_behavior != null:
+			weapon.attack_behavior.tick(self, weapon, delta)
 		if weapon.cooldown_remaining <= 0.0 and weapon.attack_behavior != null:
 			ready_weapons.append(weapon)
 	var enemies: Array[Node3D] = get_living_enemies()
@@ -62,7 +64,7 @@ func damage_enemy(enemy: Node3D, weapon: WeaponInstance, damage_multiplier: floa
 
 func damage_enemy_result(enemy: Node3D, weapon: WeaponInstance, damage_multiplier: float = 1.0) -> Dictionary:
 	if not is_enemy_alive(enemy):
-		return {"hit": false, "critical": false}
+		return {"hit": false, "critical": false, "killed": false}
 	var health := enemy.get_node("HealthComponent") as HealthComponent
 	var critical: bool = randf() < get_critical_chance(weapon)
 	var final_damage: float = get_damage(weapon) * maxf(damage_multiplier, 0.0)
@@ -74,9 +76,9 @@ func damage_enemy_result(enemy: Node3D, weapon: WeaponInstance, damage_multiplie
 	health.take_damage(final_damage)
 	var actual_damage: float = health_before - health.current_health
 	if actual_damage <= 0.0:
-		return {"hit": false, "critical": critical}
+		return {"hit": false, "critical": critical, "killed": false}
 	EventBus.damage_dealt.emit(actual_damage, enemy.global_position, critical)
-	return {"hit": true, "critical": critical, "damage": actual_damage}
+	return {"hit": true, "critical": critical, "damage": actual_damage, "killed": health.is_dead}
 
 
 func _handle_movement_burst(enemies: Array[Node3D]) -> void:
@@ -92,7 +94,8 @@ func _handle_movement_burst(enemies: Array[Node3D]) -> void:
 
 func get_damage(weapon: WeaponInstance) -> float:
 	var level_scale: float = 1.0 + weapon.data.damage_per_level * (weapon.level - 1)
-	return weapon.data.base_damage * level_scale * stats.get_value(PlayerStats.WEAPON_DAMAGE)
+	var type_scale: float = stats.get_value(PlayerStats.ELECTRIC_DAMAGE) if weapon.data.attack_type == &"chain_lightning" else 1.0
+	return weapon.data.base_damage * level_scale * stats.get_value(PlayerStats.WEAPON_DAMAGE) * type_scale
 
 
 func get_attack_interval(weapon: WeaponInstance) -> float:

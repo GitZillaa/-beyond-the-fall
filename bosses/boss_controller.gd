@@ -24,6 +24,7 @@ var configured: bool = false
 @onready var health: HealthComponent = $HealthComponent
 @onready var collision: CollisionShape3D = $CollisionShape3D
 @onready var visual: MeshInstance3D = $MeshInstance3D
+@onready var status_effects: StatusEffectController = $StatusEffectController
 
 
 func configure(boss_data: BossData, center: Vector3, available_radius: float, player: CharacterBody3D) -> void:
@@ -235,12 +236,12 @@ func _return_toward_home(delta: float) -> void:
 	if offset.length() < 0.15:
 		velocity = Vector3.ZERO
 		return
-	velocity = velocity.move_toward(offset.normalized() * data.movement_speed, data.acceleration * delta)
+	velocity = velocity.move_toward(offset.normalized() * _current_movement_speed(), data.acceleration * delta)
 	move_and_slide()
 
 
 func _current_movement_speed() -> float:
-	return data.movement_speed * (data.enrage_movement_multiplier if phase == 2 else 1.0)
+	return data.movement_speed * (data.enrage_movement_multiplier if phase == 2 else 1.0) * status_effects.get_movement_multiplier()
 
 
 func _inside_arena(position: Vector3) -> bool:

@@ -60,6 +60,7 @@ var step_cooldown_remaining: float = 0.0
 
 @onready var health: HealthComponent = $HealthComponent
 @onready var enemy_mesh: MeshInstance3D = $MeshInstance3D
+@onready var status_effects: StatusEffectController = $StatusEffectController
 
 
 func configure(
@@ -119,8 +120,8 @@ func _physics_process(delta: float) -> void:
 		velocity.y -= gravity * delta
 	if jump_in_progress:
 		jump_elapsed += delta
-		velocity.x = jump_direction.x * movement_speed
-		velocity.z = jump_direction.z * movement_speed
+		velocity.x = jump_direction.x * _current_movement_speed()
+		velocity.z = jump_direction.z * _current_movement_speed()
 		move_and_slide()
 		_handle_contact_damage()
 		return
@@ -168,7 +169,7 @@ func _physics_process(delta: float) -> void:
 		edge_wait_duration = 0.0
 		behavior_state = &"chase"
 	_update_stuck_detection(delta)
-	var desired_velocity := direction * movement_speed
+	var desired_velocity := direction * _current_movement_speed()
 	velocity.x = move_toward(velocity.x, desired_velocity.x, acceleration * delta)
 	velocity.z = move_toward(velocity.z, desired_velocity.z, acceleration * delta)
 	if knockback_velocity.length() > 0.1:
@@ -231,8 +232,8 @@ func _try_step_up(direction: Vector3) -> bool:
 	if rise <= 0.015 or rise > enemy_data.maximum_step_height:
 		return false
 	velocity.y = sqrt(2.0 * gravity * (rise + 0.04))
-	velocity.x = forward.x * movement_speed
-	velocity.z = forward.z * movement_speed
+	velocity.x = forward.x * _current_movement_speed()
+	velocity.z = forward.z * _current_movement_speed()
 	step_cooldown_remaining = 0.5
 	behavior_state = &"step_up"
 	return true
@@ -319,8 +320,8 @@ func _start_planned_jump(plan: Dictionary) -> void:
 	jump_direction = plan["direction"]
 	planned_jump_target = plan["landing"]
 	velocity.y = float(plan["vertical_speed"])
-	velocity.x = jump_direction.x * movement_speed
-	velocity.z = jump_direction.z * movement_speed
+	velocity.x = jump_direction.x * _current_movement_speed()
+	velocity.z = jump_direction.z * _current_movement_speed()
 	jump_cooldown_remaining = enemy_data.jump_cooldown
 	behavior_state = &"jump"
 	next_traversal = &"jump"
@@ -393,6 +394,7 @@ func _update_flight(delta: float) -> void:
 		behavior_state = &"fly_retreat"
 	elif to_player.length() < 1.4 and attack_timer <= 0.0:
 		target_health.take_damage(contact_damage)
+		_apply_target_knockback()
 		attack_timer = attack_cooldown
 		flight_retreat_timer = 0.8
 		behavior_state = &"fly_attack"
@@ -406,7 +408,7 @@ func _update_flight(delta: float) -> void:
 		var normal: Vector3 = obstacle["normal"]
 		desired_direction = (desired_direction.slide(normal) + Vector3.UP * 0.75).normalized()
 		navigation_failures += 1
-	velocity = velocity.move_toward(desired_direction * movement_speed, enemy_data.flight_acceleration * delta)
+	velocity = velocity.move_toward(desired_direction * _current_movement_speed(), enemy_data.flight_acceleration * delta)
 	move_and_slide()
 	_handle_contact_damage()
 
@@ -424,7 +426,7 @@ func _update_wisp_flight(delta: float) -> void:
 	desired_target.y += enemy_data.flight_height + sin(phase * 0.7) * 1.5
 	var desired_direction: Vector3 = (desired_target - global_position).normalized()
 	desired_direction = _avoid_flight_obstacle(desired_direction)
-	velocity = velocity.move_toward(desired_direction * movement_speed, enemy_data.flight_acceleration * delta)
+	velocity = velocity.move_toward(desired_direction * _current_movement_speed(), enemy_data.flight_acceleration * delta)
 	behavior_state = &"wisp_orbit"
 	if attack_timer <= 0.0 and global_position.distance_to(target.global_position) <= enemy_data.preferred_combat_distance * 1.6 and _has_flight_line_of_sight():
 		_fire_wisp_projectile()
@@ -494,6 +496,10 @@ func _apply_definition() -> void:
 		_create_elite_marker()
 
 
+func _current_movement_speed() -> float:
+	return movement_speed * status_effects.get_movement_multiplier()
+
+
 func _get_shared_material(id: StringName, color: Color, elite: bool) -> StandardMaterial3D:
 	var key: String = "%s:%s" % [id, elite]
 	if material_cache.has(key):
@@ -528,8 +534,22 @@ func _handle_contact_damage() -> void:
 		var collision := get_slide_collision(i)
 		if collision.get_collider() == target:
 			target_health.take_damage(contact_damage)
+			_apply_target_knockback()
 			attack_timer = attack_cooldown
 			return
+
+
+func _apply_target_knockback() -> void:
+	if not is_instance_valid(target):
+		return
+	var movement := target.get_node_or_null("MovementController") as MovementController
+	if movement == null:
+		return
+	var direction: Vector3 = target.global_position - global_position
+	direction.y = 0.0
+	if direction.length_squared() < 0.01:
+		direction = Vector3.FORWARD
+	movement.apply_knockback(direction.normalized() * knockback_force + Vector3.UP * 1.5)
 
 
 func _on_damaged(_amount: float) -> void:

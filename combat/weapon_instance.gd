@@ -6,6 +6,7 @@ var level: int = 1
 var cooldown_remaining: float = 0.0
 var special_cooldown_remaining: float = 0.0
 var attack_behavior: WeaponAttack
+var runtime_state: Dictionary = {}
 
 
 func _init(definition: WeaponData) -> void:
