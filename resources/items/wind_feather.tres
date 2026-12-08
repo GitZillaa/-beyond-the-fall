@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3]
+[ext_resource type="Script" path="res://items/item_data.gd" id="1"]
+[resource]
+script = ExtResource("1")
+id = &"wind_feather"
+display_name = "Wind Feather"
+description = "Reduces falling speed, improves air control, and extends Drifter glides."
+rarity = &"rare"
+max_level = 5
+stat_id = &"fall_speed"
+modifier_type = "additive"
+value_per_level = -0.05
+additional_modifiers = Array[Dictionary]([{"stat_id": &"air_control", "modifier_type": "additive", "value_per_level": 0.05}, {"stat_id": &"glide_duration", "modifier_type": "flat", "value_per_level": 0.5}])

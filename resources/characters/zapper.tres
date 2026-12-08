@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="CharacterData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="CharacterData" format=3 uid="uid://dkmkk5axxvir8"]
 
-[ext_resource type="Script" path="res://characters/character_data.gd" id="1"]
+[ext_resource type="Script" uid="uid://ossxmadj34xo" path="res://characters/character_data.gd" id="1"]
 
 [resource]
 script = ExtResource("1")
@@ -8,9 +8,15 @@ id = &"zapper"
 display_name = "Zapper"
 description = "A fast electrical fighter who turns travelled distance into destructive static charge."
 starting_weapon_id = &"chain_lightning"
-base_stats = {&"max_health": 85.0, &"health_regeneration": 0.4}
-stat_modifiers = {&"movement_speed": 0.15, &"attack_speed": 0.2, &"electric_damage": 0.1}
+base_stats = {
+&"health_regeneration": 0.4,
+&"max_health": 85.0
+}
+stat_modifiers = {
+&"attack_speed": 0.2,
+&"electric_damage": 0.1,
+&"movement_speed": 0.15
+}
 special_ability_id = &"static_charge"
 advantages = PackedStringArray("+15% movement speed", "+20% attack speed", "+10% electrical damage", "Static Charge")
 disadvantages = PackedStringArray("85 HP", "Stationary attack-speed penalty")
-unlocked_by_default = false

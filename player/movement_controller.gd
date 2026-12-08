@@ -15,6 +15,7 @@ enum MovementState { GROUNDED, AIRBORNE, SPRINT, SLIDE, DASH, WALLRUN, WALLRIDE,
 @export var speed_multiplier: float = 1.0
 @export var knockback_multiplier: float = 1.0
 @export var air_control_multiplier: float = 1.0
+@export var fall_speed_multiplier: float = 1.0
 @export_group("Jump")
 @export var gravity: float = 22.0
 @export var jump_force: float = 9.0
@@ -65,6 +66,7 @@ enum MovementState { GROUNDED, AIRBORNE, SPRINT, SLIDE, DASH, WALLRUN, WALLRIDE,
 @export_group("Character Ability")
 @export var glide_enabled: bool = false
 @export var glide_max_duration: float = 5.0
+@export var glide_bonus_duration: float = 0.0
 @export_range(0.0, 1.0, 0.05) var glide_fall_speed_ratio: float = 0.2
 
 var current_state: MovementState = MovementState.AIRBORNE
@@ -198,13 +200,14 @@ func _update_timers(delta: float, grounded: bool) -> void:
 			glide_remaining = maxf(glide_remaining - delta, 0.0)
 			player.velocity.y = maxf(player.velocity.y, -gravity * glide_fall_speed_ratio)
 		else:
-			player.velocity.y -= gravity * delta
-		glide_state_changed.emit(glide_remaining, glide_max_duration, gliding)
+			player.velocity.y -= gravity * (fall_speed_multiplier if player.velocity.y < 0.0 else 1.0) * delta
+		glide_state_changed.emit(glide_remaining, glide_max_duration + glide_bonus_duration, gliding)
 	if grounded:
 		gliding = false
-		if glide_enabled and glide_remaining < glide_max_duration:
-			glide_remaining = glide_max_duration
-			glide_state_changed.emit(glide_remaining, glide_max_duration, false)
+		var total_glide: float = glide_max_duration + glide_bonus_duration
+		if glide_enabled and glide_remaining < total_glide:
+			glide_remaining = total_glide
+			glide_state_changed.emit(glide_remaining, total_glide, false)
 
 
 func get_move_direction() -> Vector3:
@@ -495,15 +498,15 @@ func reset_for_run() -> void:
 	wall_rejection_reason = "reset"
 	traversal_rejection_reason = "reset"
 	gliding = false
-	glide_remaining = glide_max_duration
-	glide_state_changed.emit(glide_remaining, glide_max_duration, false)
+	glide_remaining = glide_max_duration + glide_bonus_duration
+	glide_state_changed.emit(glide_remaining, glide_max_duration + glide_bonus_duration, false)
 
 
 func configure_glide(enabled: bool) -> void:
 	glide_enabled = enabled
 	gliding = false
-	glide_remaining = glide_max_duration
-	glide_state_changed.emit(glide_remaining, glide_max_duration, false)
+	glide_remaining = glide_max_duration + glide_bonus_duration
+	glide_state_changed.emit(glide_remaining, glide_max_duration + glide_bonus_duration, false)
 
 
 func report_speed() -> void:

@@ -50,7 +50,10 @@ func _physics_process(delta: float) -> void:
 			if bool(result.get("hit", false)):
 				var effects := enemy.get_node_or_null("StatusEffectController") as StatusEffectController
 				if effects != null:
-					effects.apply_slow(&"mudball", float(weapon.data.attack_parameters.get("slow_multiplier", 0.8)), float(weapon.data.attack_parameters.get("slow_duration", 2.0)))
+					var base_strength: float = 1.0 - float(weapon.data.attack_parameters.get("slow_multiplier", 0.8))
+					var strength: float = minf(base_strength + controller.stats.get_value(PlayerStats.SLOW_STRENGTH), 0.75)
+					var duration: float = float(weapon.data.attack_parameters.get("slow_duration", 2.0)) * controller.stats.get_value(PlayerStats.SLOW_DURATION)
+					effects.apply_slow(&"mudball", 1.0 - strength, duration)
 		_spawn_impact()
 		queue_free()
 		return

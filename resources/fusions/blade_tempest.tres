@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="FusionRecipe" load_steps=3 format=3]
+[ext_resource type="Script" path="res://combat/fusion_recipe.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/weapons/blade_tempest.tres" id="2"]
+[resource]
+script = ExtResource("1")
+id = &"blade_tempest"
+display_name = "Blade Tempest"
+weapon_id = &"wind_blades"
+required_item_id = &"wind_feather"
+result_weapon = ExtResource("2")
+allowed_character_ids = Array[StringName]([&"drifter"])

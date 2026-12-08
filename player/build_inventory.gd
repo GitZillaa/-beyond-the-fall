@@ -18,6 +18,9 @@ const WEAPON_DEFINITIONS: Array[WeaponData] = [
 	preload("res://resources/weapons/arcane_familiar.tres"),
 	preload("res://resources/weapons/battery_bomb.tres"),
 	preload("res://resources/weapons/static_fur.tres"),
+	preload("res://resources/weapons/death_spinner.tres"),
+	preload("res://resources/weapons/duck_destroy.tres"),
+	preload("res://resources/weapons/ricochet.tres"),
 	preload("res://resources/weapons/pulse.tres"),
 	preload("res://resources/weapons/shockwave.tres"),
 	preload("res://resources/weapons/chain_lightning.tres"),
@@ -26,11 +29,39 @@ const ULTRA_WEAPON_DEFINITIONS: Array[WeaponData] = [
 	preload("res://resources/weapons/nuclear_pulse.tres"),
 	preload("res://resources/weapons/sonic_devastator.tres"),
 	preload("res://resources/weapons/thunderstorm.tres"),
+	preload("res://resources/weapons/mud_avalanche.tres"),
+	preload("res://resources/weapons/blade_tempest.tres"),
+	preload("res://resources/weapons/arcane_cataclysm.tres"),
+	preload("res://resources/weapons/arcane_legion.tres"),
+	preload("res://resources/weapons/vegetable_apocalypse.tres"),
+	preload("res://resources/weapons/mole_mafia.tres"),
+	preload("res://resources/weapons/paper_air_force.tres"),
+	preload("res://resources/weapons/dragonstorm.tres"),
+	preload("res://resources/weapons/house_always_wins.tres"),
+	preload("res://resources/weapons/power_grid_collapse.tres"),
+	preload("res://resources/weapons/angry_hedgehog_protocol.tres"),
+	preload("res://resources/weapons/lawnmower_of_doom.tres"),
+	preload("res://resources/weapons/motherquacker.tres"),
+	preload("res://resources/weapons/return_to_sender.tres"),
 ]
 const FUSION_RECIPES: Array[FusionRecipe] = [
 	preload("res://resources/fusions/nuclear_pulse.tres"),
 	preload("res://resources/fusions/sonic_devastator.tres"),
 	preload("res://resources/fusions/thunderstorm.tres"),
+	preload("res://resources/fusions/mud_avalanche.tres"),
+	preload("res://resources/fusions/blade_tempest.tres"),
+	preload("res://resources/fusions/arcane_cataclysm.tres"),
+	preload("res://resources/fusions/arcane_legion.tres"),
+	preload("res://resources/fusions/vegetable_apocalypse.tres"),
+	preload("res://resources/fusions/mole_mafia.tres"),
+	preload("res://resources/fusions/paper_air_force.tres"),
+	preload("res://resources/fusions/dragonstorm.tres"),
+	preload("res://resources/fusions/house_always_wins.tres"),
+	preload("res://resources/fusions/power_grid_collapse.tres"),
+	preload("res://resources/fusions/angry_hedgehog_protocol.tres"),
+	preload("res://resources/fusions/lawnmower_of_doom.tres"),
+	preload("res://resources/fusions/motherquacker.tres"),
+	preload("res://resources/fusions/return_to_sender.tres"),
 ]
 const ITEM_DEFINITIONS: Array[ItemData] = [
 	preload("res://resources/items/power_core.tres"),
@@ -40,6 +71,10 @@ const ITEM_DEFINITIONS: Array[ItemData] = [
 	preload("res://resources/items/magnet_core.tres"),
 	preload("res://resources/items/precision_lens.tres"),
 	preload("res://resources/items/troll_heart.tres"),
+	preload("res://resources/items/sticky_clay.tres"),
+	preload("res://resources/items/wind_feather.tres"),
+	preload("res://resources/items/ancient_grimoire.tres"),
+	preload("res://resources/items/soul_crystal.tres"),
 ]
 
 var weapons: Array[WeaponInstance] = []
@@ -124,6 +159,20 @@ func get_fusion_progress(recipe: FusionRecipe) -> String:
 	if item != null:
 		item_text = "%d/%d" % [item.level, item.data.max_level]
 	return "%s %s + %s %s" % [String(recipe.weapon_id).capitalize(), weapon_text, String(recipe.required_item_id).replace("_", " ").capitalize(), item_text]
+
+
+func get_item_fusion_hint(item_id: StringName, prospective_level: int = -1) -> String:
+	var lines: PackedStringArray = []
+	var item: ItemInstance = get_item(item_id)
+	var definition: ItemData = get_item_definition(item_id)
+	var level: int = prospective_level if prospective_level >= 0 else (item.level if item != null else 1)
+	for recipe: FusionRecipe in FUSION_RECIPES:
+		if recipe.required_item_id != item_id or not is_fusion_compatible(recipe): continue
+		var weapon: WeaponInstance = get_weapon(recipe.weapon_id)
+		if weapon == null: continue
+		var ready: bool = weapon.level >= weapon.data.max_level and definition != null and level >= definition.max_level
+		lines.append("%s %s -> %s" % ["🟡" if ready else "🟢", weapon.data.display_name, recipe.display_name])
+	return "" if lines.is_empty() else "Fusion item for:\n%s" % "\n".join(lines)
 
 
 func get_item_definition(id: StringName) -> ItemData:
@@ -249,6 +298,14 @@ func _apply_item_modifier(item: ItemInstance) -> void:
 		"flat": stats.set_modifier(definition.stat_id, source_id, amount)
 		"multiplicative": stats.set_modifier(definition.stat_id, source_id, 0.0, 0.0, 1.0 + amount)
 		_: stats.set_modifier(definition.stat_id, source_id, 0.0, amount)
+	for extra: Dictionary in definition.additional_modifiers:
+		var extra_stat: StringName = extra.get("stat_id", &"")
+		var extra_amount: float = float(extra.get("value_per_level", 0.0)) * item.level
+		var extra_source := StringName("item_%s_%s" % [definition.id, extra_stat])
+		match String(extra.get("modifier_type", "additive")):
+			"flat": stats.set_modifier(extra_stat, extra_source, extra_amount)
+			"multiplicative": stats.set_modifier(extra_stat, extra_source, 0.0, 0.0, 1.0 + extra_amount)
+			_: stats.set_modifier(extra_stat, extra_source, 0.0, extra_amount)
 
 
 func _emit_inventory_changed() -> void:

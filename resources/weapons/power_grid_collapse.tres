@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=3 format=3]
+[ext_resource type="Script" path="res://combat/weapon_data.gd" id="1"]
+[ext_resource type="Script" path="res://combat/attacks/missing_fusion_attack.gd" id="2"]
+[resource]
+script=ExtResource("1")
+id=&"power_grid_collapse"
+display_name="Power Grid Collapse"
+description="Ultra: linked battery mines collapse into bounded electrical chains."
+rarity=&"legendary"
+allowed_character_ids=Array[StringName]([&"zapper"])
+base_damage=34.0
+attack_interval=2.0
+attack_range=15.0
+attack_type=&"chain_lightning"
+attack_script=ExtResource("2")
+is_ultra=true
+fusion_recipe_id=&"power_grid_collapse"
+max_level=6
+damage_per_level=0.2

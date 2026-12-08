@@ -91,7 +91,7 @@ func _process(delta: float) -> void:
 	if glide_label != null:
 		glide_label.visible = movement.glide_enabled
 		if glide_label.visible:
-			glide_label.text = "GLIDE  %.1f / %.1fs%s" % [movement.glide_remaining, movement.glide_max_duration, "  ACTIVE" if movement.gliding else ""]
+			glide_label.text = "GLIDE  %.1f / %.1fs%s" % [movement.glide_remaining, movement.glide_max_duration + movement.glide_bonus_duration, "  ACTIVE" if movement.gliding else ""]
 	if arcana_status_label != null:
 		arcana_status_label.visible = arcana.active
 		if arcana_status_label.visible:
@@ -601,6 +601,10 @@ func _refresh_overview() -> void:
 	lines.append("Passive Items")
 	for item: ItemInstance in inventory.items:
 		lines.append("  %s Lv.%d/%d" % [item.data.display_name, item.level, item.data.max_level])
+		var hint: String = inventory.get_item_fusion_hint(item.data.id)
+		if not hint.is_empty():
+			for hint_line: String in hint.split("\n"):
+				lines.append("    %s" % hint_line)
 	lines.append("")
 	lines.append("Consumables")
 	for index: int in range(consumables.slots.size()):

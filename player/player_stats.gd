@@ -19,6 +19,15 @@ const JUMP_HEIGHT := &"jump_height"
 const AIR_CONTROL := &"air_control"
 const ELECTRIC_DAMAGE := &"electric_damage"
 const DASH_COOLDOWN := &"dash_cooldown"
+const SLOW_STRENGTH := &"slow_strength"
+const SLOW_DURATION := &"slow_duration"
+const FALL_SPEED := &"fall_speed"
+const GLIDE_DURATION := &"glide_duration"
+const AREA_DAMAGE := &"area_damage"
+const EXPLOSION_RADIUS := &"explosion_radius"
+const COMPANION_HEALTH := &"companion_health"
+const COMPANION_DAMAGE := &"companion_damage"
+const COMPANION_RESPAWN := &"companion_respawn"
 
 var base_values: Dictionary = {
 	WEAPON_DAMAGE: 1.0,
@@ -37,6 +46,15 @@ var base_values: Dictionary = {
 	AIR_CONTROL: 1.0,
 	ELECTRIC_DAMAGE: 1.0,
 	DASH_COOLDOWN: 1.0,
+	SLOW_STRENGTH: 0.0,
+	SLOW_DURATION: 1.0,
+	FALL_SPEED: 1.0,
+	GLIDE_DURATION: 0.0,
+	AREA_DAMAGE: 1.0,
+	EXPLOSION_RADIUS: 1.0,
+	COMPANION_HEALTH: 1.0,
+	COMPANION_DAMAGE: 1.0,
+	COMPANION_RESPAWN: 1.0,
 }
 var flat_bonuses: Dictionary = {}
 var additive_bonuses: Dictionary = {}
@@ -56,6 +74,8 @@ func _ready() -> void:
 	_apply_runtime_stat(JUMP_HEIGHT)
 	_apply_runtime_stat(AIR_CONTROL)
 	_apply_runtime_stat(DASH_COOLDOWN)
+	_apply_runtime_stat(FALL_SPEED)
+	_apply_runtime_stat(GLIDE_DURATION)
 
 
 func get_value(stat_id: StringName) -> float:
@@ -163,3 +183,7 @@ func _apply_runtime_stat(stat_id: StringName) -> void:
 		movement.set("air_control_multiplier", maxf(get_value(AIR_CONTROL), 0.1))
 	elif stat_id == DASH_COOLDOWN and is_instance_valid(movement):
 		movement.set("dash_cooldown_multiplier", maxf(get_value(DASH_COOLDOWN), 0.1))
+	elif stat_id == FALL_SPEED and is_instance_valid(movement):
+		movement.set("fall_speed_multiplier", clampf(get_value(FALL_SPEED), 0.25, 1.0))
+	elif stat_id == GLIDE_DURATION and is_instance_valid(movement):
+		movement.set("glide_bonus_duration", maxf(get_value(GLIDE_DURATION), 0.0))

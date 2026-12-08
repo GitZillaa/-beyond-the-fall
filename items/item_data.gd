@@ -14,6 +14,7 @@ extends Resource
 @export_enum("flat", "additive", "multiplicative") var modifier_type: String = "additive"
 @export var value_per_level: float = 0.1
 @export var level_values: Array[float] = []
+@export var additional_modifiers: Array[Dictionary] = []
 
 
 func get_value_for_level(level: int) -> float:

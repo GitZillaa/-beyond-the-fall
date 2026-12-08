@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="FusionRecipe" load_steps=3 format=3]
+[ext_resource type="Script" path="res://combat/fusion_recipe.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/weapons/arcane_cataclysm.tres" id="2"]
+[resource]
+script = ExtResource("1")
+id = &"arcane_cataclysm"
+display_name = "Arcane Cataclysm"
+weapon_id = &"arcane_orb"
+required_item_id = &"ancient_grimoire"
+result_weapon = ExtResource("2")
+allowed_character_ids = Array[StringName]([&"arcana"])

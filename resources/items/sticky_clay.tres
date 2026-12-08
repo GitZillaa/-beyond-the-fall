@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3]
+[ext_resource type="Script" path="res://items/item_data.gd" id="1"]
+[resource]
+script = ExtResource("1")
+id = &"sticky_clay"
+display_name = "Sticky Clay"
+description = "Strengthens and extends slowing effects."
+rarity = &"rare"
+max_level = 5
+stat_id = &"slow_strength"
+modifier_type = "flat"
+value_per_level = 0.03
+additional_modifiers = Array[Dictionary]([{"stat_id": &"slow_duration", "modifier_type": "additive", "value_per_level": 0.1}])

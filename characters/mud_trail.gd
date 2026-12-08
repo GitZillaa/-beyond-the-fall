@@ -5,9 +5,11 @@ var lifetime: float = 4.0
 var tick_timer: float = 0.0
 var half_width: float = 1.4
 var half_length: float = 3.8
+var player_stats: PlayerStats
 
 
-func configure(origin: Vector3, direction: Vector3) -> void:
+func configure(origin: Vector3, direction: Vector3, stats: PlayerStats = null) -> void:
+	player_stats = stats
 	global_position = origin - direction.normalized() * 2.8 + Vector3.UP * 0.04
 	look_at(global_position + direction.normalized(), Vector3.UP)
 	var visual := MeshInstance3D.new()
@@ -47,4 +49,6 @@ func _physics_process(delta: float) -> void:
 			continue
 		var effects := enemy.get_node_or_null("StatusEffectController") as StatusEffectController
 		if effects != null:
-			effects.apply_slow(&"dirty_escape", 0.65, 0.25)
+			var strength: float = minf(0.35 + (player_stats.get_value(PlayerStats.SLOW_STRENGTH) if player_stats != null else 0.0), 0.75)
+			var duration: float = 0.25 * (player_stats.get_value(PlayerStats.SLOW_DURATION) if player_stats != null else 1.0)
+			effects.apply_slow(&"dirty_escape", 1.0 - strength, duration)

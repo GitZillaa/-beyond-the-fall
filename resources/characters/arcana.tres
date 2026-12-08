@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="CharacterData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="CharacterData" format=3 uid="uid://clq41l827t104"]
 
-[ext_resource type="Script" path="res://characters/character_data.gd" id="1"]
+[ext_resource type="Script" uid="uid://ossxmadj34xo" path="res://characters/character_data.gd" id="1"]
 
 [resource]
 script = ExtResource("1")
@@ -8,9 +8,17 @@ id = &"arcana"
 display_name = "Arcana"
 description = "A fragile arcane glass cannon whose kills unleash a powerful overflow."
 starting_weapon_id = &"arcane_orb"
-base_stats = {&"max_health": 75.0, &"health_regeneration": 0.5}
-stat_modifiers = {&"weapon_damage": 0.15, &"weapon_range": 0.2, &"critical_chance": 0.05, &"movement_speed": -0.1, &"dash_cooldown": 0.3}
+base_stats = {
+&"health_regeneration": 0.5,
+&"max_health": 75.0
+}
+stat_modifiers = {
+&"critical_chance": 0.05,
+&"dash_cooldown": 0.3,
+&"movement_speed": -0.1,
+&"weapon_damage": 0.15,
+&"weapon_range": 0.2
+}
 special_ability_id = &"arcane_overflow"
 advantages = PackedStringArray("+15% weapon damage", "+20% range", "+5% critical chance", "Arcane Overflow")
 disadvantages = PackedStringArray("75 HP", "-10% movement speed", "+30% dash cooldown")
-unlocked_by_default = false

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=3 format=3]
+[ext_resource type="Script" path="res://combat/weapon_data.gd" id="1"]
+[ext_resource type="Script" path="res://combat/attacks/fusion_ultra_attack.gd" id="2"]
+[resource]
+script = ExtResource("1")
+id = &"arcane_legion"
+display_name = "Arcane Legion"
+description = "Ultra: Guardian, Reaper, and Hunter fight as one weapon slot."
+rarity = &"legendary"
+allowed_character_ids = Array[StringName]([&"arcana"])
+base_damage = 42.0
+attack_interval = 0.8
+attack_range = 12.0
+attack_type = &"arcane_familiar"
+attack_script = ExtResource("2")
+is_ultra = true
+fusion_recipe_id = &"arcane_legion"
+max_level = 6
+damage_per_level = 0.18
+attack_speed_per_level = 0.04

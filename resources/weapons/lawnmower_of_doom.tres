@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=3 format=3]
+[ext_resource type="Script" path="res://combat/weapon_data.gd" id="1"]
+[ext_resource type="Script" path="res://combat/attacks/missing_fusion_attack.gd" id="2"]
+[resource]
+script=ExtResource("1")
+id=&"lawnmower_of_doom"
+display_name="Lawnmower of Doom"
+description="Ultra: counter-rotating saw rings shred nearby enemies."
+rarity=&"legendary"
+base_damage=25.0
+attack_interval=0.45
+attack_range=5.0
+attack_type=&"death_spinner"
+attack_script=ExtResource("2")
+is_ultra=true
+fusion_recipe_id=&"lawnmower_of_doom"
+max_level=6
+damage_per_level=0.2

@@ -101,7 +101,10 @@ func get_damage(weapon: WeaponInstance) -> float:
 func get_attack_interval(weapon: WeaponInstance) -> float:
 	var level_speed: float = 1.0 + weapon.data.attack_speed_per_level * (weapon.level - 1)
 	var total_speed: float = level_speed * stats.get_value(PlayerStats.ATTACK_SPEED)
-	return maxf(weapon.data.attack_interval / maxf(total_speed, 0.01), 0.08)
+	var interval: float = weapon.data.attack_interval / maxf(total_speed, 0.01)
+	if weapon.data.id == &"blade_tempest" and bool(movement.get("gliding")):
+		interval /= 1.5
+	return maxf(interval, 0.08)
 
 
 func get_attack_range(weapon: WeaponInstance) -> float:

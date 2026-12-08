@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3]
+[ext_resource type="Script" path="res://items/item_data.gd" id="1"]
+[resource]
+script = ExtResource("1")
+id = &"ancient_grimoire"
+display_name = "Ancient Grimoire"
+description = "Amplifies area damage and explosion radius."
+rarity = &"rare"
+max_level = 5
+stat_id = &"area_damage"
+modifier_type = "additive"
+value_per_level = 0.05
+additional_modifiers = Array[Dictionary]([{"stat_id": &"explosion_radius", "modifier_type": "additive", "value_per_level": 0.04}])

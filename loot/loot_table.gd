@@ -14,6 +14,7 @@ func roll_rewards(player: CharacterBody3D, rng: RandomNumberGenerator, count: in
 		if _is_valid(entry, player):
 			candidates.append(entry)
 	_append_character_weapon_candidates(candidates, player)
+	_append_new_item_and_fusion_candidates(candidates, player)
 	var result: Array[Dictionary] = []
 	while not candidates.is_empty() and result.size() < count:
 		var selected: Dictionary = _weighted_pick(candidates, rng)
@@ -34,7 +35,8 @@ func _append_character_weapon_candidates(candidates: Array[Dictionary], player: 
 	if inventory == null:
 		return
 	for definition: WeaponData in BuildInventory.WEAPON_DEFINITIONS:
-		if definition.allowed_character_ids.is_empty() or not definition.is_available_to(inventory.active_character_id):
+		var shared_addition: bool = definition.id in [&"death_spinner", &"duck_destroy", &"ricochet"]
+		if not shared_addition and (definition.allowed_character_ids.is_empty() or not definition.is_available_to(inventory.active_character_id)):
 			continue
 		var kind: int = RewardKind.NEW_WEAPON if inventory.get_weapon(definition.id) == null else RewardKind.WEAPON_UPGRADE
 		var duplicate: bool = false
@@ -47,6 +49,18 @@ func _append_character_weapon_candidates(candidates: Array[Dictionary], player: 
 		var generated := {"id": definition.id, "kind": kind, "rarity": Rarity.RARE if definition.rarity == &"rare" else Rarity.UNCOMMON, "weight": 7.0, "base_price": 48 if kind == RewardKind.NEW_WEAPON else 38}
 		if _is_valid(generated, player):
 			candidates.append(generated)
+
+
+func _append_new_item_and_fusion_candidates(candidates: Array[Dictionary], player: CharacterBody3D) -> void:
+	var inventory := player.get_node_or_null("BuildInventory") as BuildInventory
+	if inventory == null: return
+	for item_id: StringName in [&"sticky_clay", &"wind_feather", &"ancient_grimoire", &"soul_crystal"]:
+		var kind: int = RewardKind.PASSIVE_ITEM if inventory.get_item(item_id) == null else RewardKind.ITEM_UPGRADE
+		var entry := {"id": item_id, "kind": kind, "rarity": Rarity.RARE, "weight": 6.0, "base_price": 58 if kind == RewardKind.PASSIVE_ITEM else 48}
+		if _is_valid(entry, player): candidates.append(entry)
+	for recipe: FusionRecipe in BuildInventory.FUSION_RECIPES:
+		var entry := {"id": recipe.id, "kind": RewardKind.FUSION, "rarity": Rarity.LEGENDARY, "weight": 5.0, "base_price": 180}
+		if _is_valid(entry, player): candidates.append(entry)
 
 
 func apply_reward(reward: Dictionary, player: CharacterBody3D, game_manager: GameManager, replacement_slot: int = -1) -> bool:
@@ -87,7 +101,7 @@ func apply_reward(reward: Dictionary, player: CharacterBody3D, game_manager: Gam
 	return false
 
 
-func get_reward_label(reward: Dictionary) -> String:
+func get_reward_label(reward: Dictionary, player: CharacterBody3D = null) -> String:
 	var rarity: int = int(reward.get("rarity", Rarity.COMMON))
 	var prefix: String = rarity_name(rarity).to_upper()
 	var amount: int = int(reward.get("amount", 0))
@@ -98,8 +112,14 @@ func get_reward_label(reward: Dictionary) -> String:
 		RewardKind.XP: return "%s\n%d XP" % [prefix, amount]
 		RewardKind.NEW_WEAPON: return "%s\nNEW WEAPON: %s" % [prefix, _display_id(reward_id)]
 		RewardKind.WEAPON_UPGRADE: return "%s\nUPGRADE WEAPON: %s" % [prefix, _display_id(reward_id)]
-		RewardKind.PASSIVE_ITEM: return "%s\nNEW ITEM: %s" % [prefix, _display_id(reward_id)]
-		RewardKind.ITEM_UPGRADE: return "%s\nUPGRADE ITEM: %s" % [prefix, _display_id(reward_id)]
+		RewardKind.PASSIVE_ITEM, RewardKind.ITEM_UPGRADE:
+			var hint: String = ""
+			if player != null:
+				var inventory := player.get_node_or_null("BuildInventory") as BuildInventory
+				if inventory != null:
+					var equipped: ItemInstance = inventory.get_item(reward_id)
+					hint = inventory.get_item_fusion_hint(reward_id, equipped.level + 1 if equipped != null else 1)
+			return "%s\n%s ITEM: %s%s" % [prefix, "UPGRADE" if int(reward.get("kind", -1)) == RewardKind.ITEM_UPGRADE else "NEW", _display_id(reward_id), "\n" + hint if not hint.is_empty() else ""]
 		RewardKind.CONSUMABLE: return "%s\nCONSUMABLE: %s" % [prefix, _display_id(reward_id)]
 		RewardKind.FUSION: return "%s\nULTRA FUSION: %s" % [prefix, _display_id(reward_id)]
 	return "UNKNOWN REWARD"

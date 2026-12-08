@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="FusionRecipe" load_steps=3 format=3]
+[ext_resource type="Script" path="res://combat/fusion_recipe.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/weapons/return_to_sender.tres" id="2"]
+[resource]
+script=ExtResource("1")
+id=&"return_to_sender"
+display_name="Return to Sender"
+weapon_id=&"ricochet"
+required_item_id=&"precision_lens"
+result_weapon=ExtResource("2")

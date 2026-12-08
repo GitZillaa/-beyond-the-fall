@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="FusionRecipe" load_steps=3 format=3]
+[ext_resource type="Script" path="res://combat/fusion_recipe.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/weapons/mud_avalanche.tres" id="2"]
+[resource]
+script = ExtResource("1")
+id = &"mud_avalanche"
+display_name = "Mud Avalanche"
+weapon_id = &"mudball"
+required_item_id = &"sticky_clay"
+result_weapon = ExtResource("2")
+allowed_character_ids = Array[StringName]([&"mudling"])

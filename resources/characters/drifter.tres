@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="CharacterData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="CharacterData" format=3 uid="uid://ctbmovtl7kw5u"]
 
-[ext_resource type="Script" path="res://characters/character_data.gd" id="1"]
+[ext_resource type="Script" uid="uid://ossxmadj34xo" path="res://characters/character_data.gd" id="1"]
 
 [resource]
 script = ExtResource("1")
@@ -8,9 +8,15 @@ id = &"drifter"
 display_name = "Drifter"
 description = "An agile aerial fighter who glides above danger and commands wind blades."
 starting_weapon_id = &"wind_blades"
-base_stats = {&"max_health": 80.0, &"health_regeneration": 0.4}
-stat_modifiers = {&"movement_speed": 0.1, &"air_control": 0.25, &"knockback_taken": 0.25}
+base_stats = {
+&"health_regeneration": 0.4,
+&"max_health": 80.0
+}
+stat_modifiers = {
+&"air_control": 0.25,
+&"knockback_taken": 0.25,
+&"movement_speed": 0.1
+}
 special_ability_id = &"air_glide"
 advantages = PackedStringArray("+10% movement speed", "+25% air control", "Air Glide")
 disadvantages = PackedStringArray("80 HP", "+25% knockback taken", "Low regeneration")
-unlocked_by_default = false

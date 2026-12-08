@@ -82,7 +82,7 @@ func _refresh_offers() -> void:
 		var offer: Dictionary = active_merchant.offers[index]
 		var button := Button.new()
 		var sold: bool = active_merchant.purchased[index]
-		button.text = "%s\n%d GOLD%s" % [active_merchant.stock_table.get_reward_label(offer), int(offer["price"]), "  -  SOLD" if sold else ""]
+		button.text = "%s\n%d GOLD%s" % [active_merchant.stock_table.get_reward_label(offer, active_merchant.target), int(offer["price"]), "  -  SOLD" if sold else ""]
 		button.custom_minimum_size = Vector2(560, 66)
 		button.add_theme_color_override("font_color", LootTable.rarity_color(int(offer.get("rarity", 0))))
 		button.disabled = sold or not active_merchant.is_offer_available(index) or not game_manager.can_afford(int(offer["price"]))

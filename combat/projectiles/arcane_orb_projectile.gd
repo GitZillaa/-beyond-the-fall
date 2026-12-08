@@ -47,7 +47,7 @@ func configure(source: WeaponController, instance: WeaponInstance, tracked_targe
 	global_position = source.player.global_position + Vector3(spread, 0.55, 0.0)
 	remaining_distance = source.get_attack_range(instance)
 	speed = float(instance.data.attack_parameters.get("projectile_speed", 12.0))
-	explosion_radius = float(instance.data.attack_parameters.get("explosion_radius", 2.5)) + float(weapon.level - 1) * float(instance.data.attack_parameters.get("radius_per_level", 0.25))
+	explosion_radius = (float(instance.data.attack_parameters.get("explosion_radius", 2.5)) + float(weapon.level - 1) * float(instance.data.attack_parameters.get("radius_per_level", 0.25))) * source.stats.get_value(PlayerStats.EXPLOSION_RADIUS)
 
 
 func _physics_process(delta: float) -> void:
@@ -82,7 +82,7 @@ func _physics_process(delta: float) -> void:
 func _explode() -> void:
 	for enemy: Node3D in controller.get_living_enemies():
 		if enemy.global_position.distance_to(global_position) <= explosion_radius:
-			controller.damage_enemy(enemy, weapon)
+			controller.damage_enemy(enemy, weapon, controller.stats.get_value(PlayerStats.AREA_DAMAGE))
 	controller.spawn_shockwave_effect(explosion_radius, Color(0.48, 0.25, 1.0, 0.72), global_position)
 	queue_free()
 

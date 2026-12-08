@@ -114,7 +114,7 @@ func _render_loot_options() -> void:
 	var table: LootTable = loot_source.get("loot_table") as LootTable if is_instance_valid(loot_source) else null
 	for reward: Dictionary in loot_options:
 		var button := Button.new()
-		button.text = table.get_reward_label(reward) if table != null else "Reward"
+		button.text = table.get_reward_label(reward, inventory.get_parent() as CharacterBody3D) if table != null else "Reward"
 		button.custom_minimum_size = Vector2(460, 85)
 		button.add_theme_font_size_override("font_size", 20)
 		button.add_theme_color_override("font_color", LootTable.rarity_color(int(reward.get("rarity", 0))))
@@ -205,19 +205,21 @@ func _build_candidates() -> Array[Dictionary]:
 	if inventory.has_free_item_slot():
 		for definition: ItemData in BuildInventory.ITEM_DEFINITIONS:
 			if inventory.get_item(definition.id) == null:
+				var fusion_hint: String = inventory.get_item_fusion_hint(definition.id, 1)
 				candidates.append({
 					"key": "new_item:%s" % definition.id,
 					"kind": &"new_item",
 					"id": definition.id,
-					"label": "NEW ITEM: %s\n%s" % [definition.display_name, definition.description],
+					"label": "NEW ITEM: %s\n%s%s" % [definition.display_name, definition.description, "\n" + fusion_hint if not fusion_hint.is_empty() else ""],
 				})
 	for item: ItemInstance in inventory.items:
 		if item.can_level_up():
+			var fusion_hint: String = inventory.get_item_fusion_hint(item.data.id, item.level + 1)
 			candidates.append({
 				"key": "item_level:%s" % item.data.id,
 				"kind": &"item_level",
 				"id": item.data.id,
-				"label": "UPGRADE %s\nLevel %d -> %d" % [item.data.display_name, item.level, item.level + 1],
+				"label": "UPGRADE %s\nLevel %d -> %d%s" % [item.data.display_name, item.level, item.level + 1, "\n" + fusion_hint if not fusion_hint.is_empty() else ""],
 			})
 	for id: StringName in GENERAL_UPGRADES:
 		candidates.append({

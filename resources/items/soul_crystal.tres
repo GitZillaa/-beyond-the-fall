@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3]
+[ext_resource type="Script" path="res://items/item_data.gd" id="1"]
+[resource]
+script = ExtResource("1")
+id = &"soul_crystal"
+display_name = "Soul Crystal"
+description = "Empowers companions and shortens their return time."
+rarity = &"rare"
+max_level = 5
+stat_id = &"companion_health"
+modifier_type = "additive"
+value_per_level = 0.15
+additional_modifiers = Array[Dictionary]([{"stat_id": &"companion_damage", "modifier_type": "additive", "value_per_level": 0.05}, {"stat_id": &"companion_respawn", "modifier_type": "additive", "value_per_level": -0.05}])

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=3 format=3]
+[ext_resource type="Script" path="res://combat/weapon_data.gd" id="1"]
+[ext_resource type="Script" path="res://combat/attacks/character_exclusive_attack.gd" id="2"]
+[resource]
+script = ExtResource("1")
+id = &"duck_destroy"
+display_name = "Duck & Destroy"
+description = "Homing explosive ducks spawn a bounded flock of smaller detonations."
+rarity = &"uncommon"
+base_damage = 20.0
+attack_interval = 2.0
+attack_range = 15.0
+attack_type = &"duck_destroy"
+attack_script = ExtResource("2")
+max_level = 5
+damage_per_level = 0.2
+attack_speed_per_level = 0.04
+range_per_level = 0.025

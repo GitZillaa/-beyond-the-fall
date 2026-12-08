@@ -8,10 +8,10 @@
 [ext_resource type="Script" uid="uid://cxap7uftu7otq" path="res://player/player_stats.gd" id="6_stats"]
 [ext_resource type="Script" uid="uid://dh0g1di0ptka5" path="res://player/build_inventory.gd" id="7_inventory"]
 [ext_resource type="Script" uid="uid://bxre5ehytdxdy" path="res://consumables/consumable_controller.gd" id="8_consumables"]
-[ext_resource type="Script" path="res://characters/mudling_controller.gd" id="9_mudling"]
-[ext_resource type="Script" path="res://characters/drifter_controller.gd" id="10_drifter"]
-[ext_resource type="Script" path="res://characters/arcana_controller.gd" id="11_arcana"]
-[ext_resource type="Script" path="res://characters/zapper_controller.gd" id="12_zapper"]
+[ext_resource type="Script" uid="uid://cnalr1j3ahcbe" path="res://characters/mudling_controller.gd" id="9_mudling"]
+[ext_resource type="Script" uid="uid://bnkrmp081yrki" path="res://characters/drifter_controller.gd" id="10_drifter"]
+[ext_resource type="Script" uid="uid://bgvnrjlctcwcv" path="res://characters/arcana_controller.gd" id="11_arcana"]
+[ext_resource type="Script" uid="uid://c4bt5yn2iaq18" path="res://characters/zapper_controller.gd" id="12_zapper"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_57qmd"]
 
@@ -65,14 +65,14 @@ script = ExtResource("5_qjkh3")
 [node name="ConsumableController" type="Node" parent="." unique_id=1728454347]
 script = ExtResource("8_consumables")
 
-[node name="MudlingController" type="Node" parent="."]
+[node name="MudlingController" type="Node" parent="." unique_id=486228997]
 script = ExtResource("9_mudling")
 
-[node name="DrifterController" type="Node" parent="."]
+[node name="DrifterController" type="Node" parent="." unique_id=1503299274]
 script = ExtResource("10_drifter")
 
-[node name="ArcanaController" type="Node" parent="."]
+[node name="ArcanaController" type="Node" parent="." unique_id=346662471]
 script = ExtResource("11_arcana")
 
-[node name="ZapperController" type="Node" parent="."]
+[node name="ZapperController" type="Node" parent="." unique_id=793496412]
 script = ExtResource("12_zapper")

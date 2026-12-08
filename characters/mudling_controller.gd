@@ -9,6 +9,7 @@ var trails: Array[MudTrail] = []
 
 @onready var player: CharacterBody3D = get_parent()
 @onready var movement: MovementController = $"../MovementController"
+@onready var stats: PlayerStats = $"../PlayerStats"
 
 
 func _ready() -> void:
@@ -36,7 +37,7 @@ func _on_ground_slide_started(direction: Vector3) -> void:
 		return
 	var trail := MudTrail.new()
 	get_tree().current_scene.add_child(trail)
-	trail.configure(player.global_position, direction)
+	trail.configure(player.global_position, direction, stats)
 	trails.append(trail)
 	cooldown_remaining = dirty_escape_cooldown
 

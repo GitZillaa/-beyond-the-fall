@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=3 format=3]
+[ext_resource type="Script" path="res://combat/weapon_data.gd" id="1"]
+[ext_resource type="Script" path="res://combat/attacks/missing_fusion_attack.gd" id="2"]
+[resource]
+script=ExtResource("1")
+id=&"house_always_wins"
+display_name="The House Always Wins"
+description="Ultra: arcane card combinations unleash amplified chaotic effects."
+rarity=&"legendary"
+allowed_character_ids=Array[StringName]([&"arcana"])
+base_damage=26.0
+attack_interval=0.85
+attack_range=18.0
+attack_type=&"deck_of_chaos"
+attack_script=ExtResource("2")
+is_ultra=true
+fusion_recipe_id=&"house_always_wins"
+max_level=6
+damage_per_level=0.2

@@ -5,7 +5,7 @@ const RUNTIME_SCRIPT: Script = preload("res://combat/projectiles/character_weapo
 
 
 func tick(controller: WeaponController, weapon: WeaponInstance, _delta: float) -> void:
-	if weapon.data.id not in [&"killer_kite", &"arcane_familiar"]:
+	if weapon.data.id not in [&"killer_kite", &"arcane_familiar", &"death_spinner"]:
 		return
 	var runtime: CharacterWeaponRuntime = weapon.runtime_state.get("persistent_runtime") as CharacterWeaponRuntime
 	if not is_instance_valid(runtime):
@@ -24,7 +24,7 @@ func execute(controller: WeaponController, weapon: WeaponInstance, enemies: Arra
 			if definition == null or not definition.can_fly:
 				ground_targets.append(enemy)
 		target = controller.find_nearest_enemy(ground_targets, controller.player.global_position, controller.get_attack_range(weapon))
-	if weapon.data.id in [&"killer_kite", &"arcane_familiar"]:
+	if weapon.data.id in [&"killer_kite", &"arcane_familiar", &"death_spinner"]:
 		return false
 	if target == null and weapon.data.id != &"static_fur":
 		return false
@@ -37,6 +37,12 @@ func execute(controller: WeaponController, weapon: WeaponInstance, enemies: Arra
 			var count: int = mini(4 + weapon.level, 9)
 			for index: int in range(count):
 				_spawn(controller, weapon, null, index, count)
+		&"duck_destroy":
+			_spawn(controller, weapon, target, 0, 1)
+		&"ricochet":
+			var count: int = 1 + floori(float(weapon.level - 1) / 2.0)
+			for index: int in range(count):
+				_spawn(controller, weapon, target, index, count)
 		_:
 			return false
 	return true

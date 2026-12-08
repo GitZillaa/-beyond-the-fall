@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="FusionRecipe" load_steps=3 format=3]
+[ext_resource type="Script" path="res://combat/fusion_recipe.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/weapons/lawnmower_of_doom.tres" id="2"]
+[resource]
+script=ExtResource("1")
+id=&"lawnmower_of_doom"
+display_name="Lawnmower of Doom"
+weapon_id=&"death_spinner"
+required_item_id=&"vital_core"
+result_weapon=ExtResource("2")

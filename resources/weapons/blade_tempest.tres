@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=3 format=3]
+[ext_resource type="Script" path="res://combat/weapon_data.gd" id="1"]
+[ext_resource type="Script" path="res://combat/attacks/fusion_ultra_attack.gd" id="2"]
+[resource]
+script = ExtResource("1")
+id = &"blade_tempest"
+display_name = "Blade Tempest"
+description = "Ultra: twelve wind blades pierce enemies and fan outward on dash."
+rarity = &"legendary"
+allowed_character_ids = Array[StringName]([&"drifter"])
+base_damage = 30.0
+attack_interval = 0.45
+attack_range = 20.0
+attack_type = &"wind_blades"
+attack_script = ExtResource("2")
+is_ultra = true
+fusion_recipe_id = &"blade_tempest"
+max_level = 6
+damage_per_level = 0.18
+attack_speed_per_level = 0.05
