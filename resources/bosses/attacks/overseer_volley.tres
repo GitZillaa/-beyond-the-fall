@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BossAttackData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://bosses/boss_attack_data.gd" id="1"]
+[ext_resource type="Script" path="res://bosses/attacks/projectile_volley_attack.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"overseer_volley"
+display_name = "Energy Volley"
+attack_script = ExtResource("2")
+cooldown = 3.2
+telegraph_duration = 0.8
+damage = 8.0
+attack_range = 18.0
+telegraph_shape = &"line"
+telegraph_color = Color(0.15, 0.75, 1, 0.45)
+parameters = {"count": 5, "spread_degrees": 28.0, "speed": 12.0, "interval": 0.11, "width": 1.4}

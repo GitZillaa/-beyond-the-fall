@@ -1,5 +1,7 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
-[ext_resource type="Script" path="res://enemies/enemy_data.gd" id="1"]
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://2vnxsrgrarph"]
+
+[ext_resource type="Script" uid="uid://dc4ooxb15bcq8" path="res://enemies/enemy_data.gd" id="1"]
+
 [resource]
 script = ExtResource("1")
 id = &"runner"
@@ -11,7 +13,6 @@ acceleration = 24.0
 contact_damage = 6.0
 attack_cooldown = 0.8
 xp_reward = 6
-knockback_resistance = 0.0
 size = 0.72
 placeholder_color = Color(0.58, 0.2, 0.82, 1)
 spawn_weight = 0.8
@@ -19,3 +20,10 @@ minimum_spawn_time = 120.0
 health_scaling = 0.9
 damage_scaling = 0.9
 speed_scaling = 1.1
+maximum_step_height = 0.7
+maximum_jump_height = 1.5
+maximum_jump_distance = 4.5
+jump_cooldown = 1.4
+maximum_safe_fall_height = 2.5
+can_cross_gaps = true
+minimum_path_width = 0.9

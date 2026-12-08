@@ -24,6 +24,8 @@ var run_time: float = 0.0
 var run_active: bool = false
 var difficulty_level: int = 0
 var enemies_killed: int = 0
+var bosses_killed: int = 0
+var defeated_boss_ids: Dictionary = {}
 var total_damage_dealt: float = 0.0
 var total_damage_received: float = 0.0
 var total_xp_collected: int = 0
@@ -40,7 +42,9 @@ var rng := RandomNumberGenerator.new()
 @onready var player_stats: PlayerStats = $"../../Entities/Player/PlayerStats"
 @onready var inventory: BuildInventory = $"../../Entities/Player/BuildInventory"
 @onready var xp: XPComponent = $"../../Entities/Player/XPComponent"
+@onready var movement: Node = $"../../Entities/Player/MovementController"
 @onready var spawner: Node = $"../EnemySpawner"
+@onready var world_generator: WorldGenerator = $"../../World/WorldGenerator"
 
 
 func _ready() -> void:
@@ -49,6 +53,7 @@ func _ready() -> void:
 	player_health.died.connect(_on_player_died)
 	player_health.damaged.connect(_on_player_damaged)
 	EventBus.enemy_killed.connect(_on_enemy_killed)
+	EventBus.boss_defeated.connect(_on_boss_defeated)
 	EventBus.damage_dealt.connect(_on_damage_dealt)
 	EventBus.xp_collected.connect(_on_xp_collected)
 	EventBus.player_level_up.connect(_on_player_level_up)
@@ -103,21 +108,34 @@ func start_run(custom_seed: int = -1) -> void:
 	_reset_run_values()
 	_clear_runtime_entities()
 	_reset_player()
+	player.process_mode = Node.PROCESS_MODE_DISABLED
 	if spawner.has_method("reset_for_run"):
 		spawner.call("reset_for_run")
 	run_seed = rng.randi() if custom_seed < 0 else custom_seed
+	if custom_seed < 0 and world_generator.world_config.use_fixed_seed:
+		run_seed = world_generator.world_config.fixed_seed
 	rng.seed = run_seed
-	seed(run_seed)
 	run_sequence += 1
 	run_id = "%d-%d-%08x" % [Time.get_unix_time_from_system(), run_sequence, run_seed]
-	run_active = true
 	get_tree().paused = false
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	EventBus.world_generation_started.emit(run_seed)
+	await get_tree().process_frame
+	var world_ready: bool = world_generator.generate_world(run_seed)
+	player.process_mode = Node.PROCESS_MODE_INHERIT
+	if not world_ready:
+		EventBus.world_generation_finished.emit(false, world_generator.generation_duration_ms)
+		run_end_reason = "world_generation_failed"
+		_show_main_menu_state()
+		return
+	run_active = true
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	change_state(GameState.PLAYING)
 	EventBus.run_time_changed.emit(0.0)
 	EventBus.run_started.emit(run_seed)
+	change_state(GameState.PLAYING)
 	EventBus.run_stats_changed.emit()
 	print("[GameManager] Run started: ", run_id, " seed=", run_seed)
+	EventBus.world_generation_finished.emit(true, world_generator.generation_duration_ms)
 
 
 func end_run(reason: String = "player_death", completed: bool = false) -> void:
@@ -136,6 +154,33 @@ func end_run(reason: String = "player_death", completed: bool = false) -> void:
 
 func complete_run(reason: String = "completed") -> void:
 	end_run(reason, true)
+
+
+func debug_regenerate_world(seed_value: int) -> void:
+	if not OS.is_debug_build() or current_state not in [GameState.PLAYING, GameState.LOADING]:
+		return
+	run_active = false
+	change_state(GameState.LOADING)
+	_clear_runtime_entities()
+	_reset_player()
+	player.process_mode = Node.PROCESS_MODE_DISABLED
+	if spawner.has_method("reset_for_run"):
+		spawner.call("reset_for_run")
+	run_seed = seed_value
+	rng.seed = run_seed
+	EventBus.world_generation_started.emit(run_seed)
+	await get_tree().process_frame
+	var success: bool = world_generator.generate_world(run_seed)
+	player.process_mode = Node.PROCESS_MODE_INHERIT
+	if not success:
+		EventBus.world_generation_finished.emit(false, world_generator.generation_duration_ms)
+		run_end_reason = "world_generation_failed"
+		_show_main_menu_state()
+		return
+	run_active = true
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	change_state(GameState.PLAYING)
+	EventBus.world_generation_finished.emit(true, world_generator.generation_duration_ms)
 
 
 func restart_run() -> void:
@@ -194,6 +239,8 @@ func _reset_run_values() -> void:
 	run_time = 0.0
 	difficulty_level = 0
 	enemies_killed = 0
+	bosses_killed = 0
+	defeated_boss_ids.clear()
 	total_damage_dealt = 0.0
 	total_damage_received = 0.0
 	total_xp_collected = 0
@@ -209,6 +256,7 @@ func _reset_run_values() -> void:
 func _reset_player() -> void:
 	player.velocity = Vector3.ZERO
 	player.global_position = Vector3.ZERO
+	movement.call("reset_for_run")
 	player_stats.reset_run_modifiers()
 	inventory.reset_for_run()
 	xp.reset_progress()
@@ -220,6 +268,11 @@ func _clear_runtime_entities() -> void:
 		enemy.queue_free()
 	for pickup: Node in get_tree().get_nodes_in_group("xp_pickups"):
 		pickup.queue_free()
+	for projectile: Node in get_tree().get_nodes_in_group("enemy_projectiles"):
+		projectile.queue_free()
+	for loot: Node in get_tree().get_nodes_in_group("boss_loot"):
+		loot.queue_free()
+	world_generator.clear_world()
 
 
 func _snapshot_build() -> void:
@@ -254,6 +307,18 @@ func _on_enemy_killed(_enemy_id: StringName) -> void:
 	if run_active:
 		enemies_killed += 1
 		EventBus.run_stats_changed.emit()
+
+
+func _on_boss_defeated(boss_id: StringName) -> void:
+	if not run_active or defeated_boss_ids.has(boss_id):
+		return
+	defeated_boss_ids[boss_id] = true
+	bosses_killed += 1
+	EventBus.run_stats_changed.emit()
+
+
+func has_boss_been_defeated(boss_id: StringName) -> bool:
+	return defeated_boss_ids.has(boss_id)
 
 
 func _on_damage_dealt(amount: float, _position: Vector3, _critical: bool) -> void:

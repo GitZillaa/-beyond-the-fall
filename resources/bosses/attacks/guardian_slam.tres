@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BossAttackData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://bosses/boss_attack_data.gd" id="1"]
+[ext_resource type="Script" path="res://bosses/attacks/radial_attack.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"guardian_slam"
+display_name = "Seismic Slam"
+attack_script = ExtResource("2")
+cooldown = 2.8
+telegraph_duration = 0.75
+damage = 22.0
+attack_range = 5.0
+telegraph_shape = &"circle"
+telegraph_color = Color(1, 0.22, 0.08, 0.42)

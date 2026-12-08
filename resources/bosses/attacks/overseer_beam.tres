@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BossAttackData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://bosses/boss_attack_data.gd" id="1"]
+[ext_resource type="Script" path="res://bosses/attacks/beam_attack.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"overseer_beam"
+display_name = "Focused Beam"
+attack_script = ExtResource("2")
+cooldown = 5.2
+telegraph_duration = 1.4
+damage = 27.0
+attack_range = 30.0
+telegraph_shape = &"line"
+telegraph_color = Color(0.35, 0.9, 1, 0.52)
+parameters = {"width": 0.5}

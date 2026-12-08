@@ -79,6 +79,9 @@ func _refresh_values() -> void:
 		"runner_weight": profile.sample(profile.runner_weight_curve, elapsed, 0.0),
 		"brute_weight": profile.sample(profile.brute_weight_curve, elapsed, 0.0),
 		"jumper_weight": profile.sample(profile.jumper_weight_curve, elapsed, 0.0),
+		"sky_stalker_weight": profile.sample(profile.sky_stalker_weight_curve, elapsed, 0.0),
+		"wisp_weight": profile.sample(profile.wisp_weight_curve, elapsed, 0.0),
+		"flying_enemy_limit": roundi(profile.sample(profile.flying_enemy_limit_curve, elapsed, 1.0)),
 		"elite_chance": profile.sample(profile.elite_chance_curve, elapsed, 0.0),
 	}
 	var level: int = floori(elapsed / 60.0)

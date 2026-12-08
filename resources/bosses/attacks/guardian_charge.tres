@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BossAttackData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://bosses/boss_attack_data.gd" id="1"]
+[ext_resource type="Script" path="res://bosses/attacks/charge_attack.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"guardian_charge"
+display_name = "Guardian Charge"
+attack_script = ExtResource("2")
+cooldown = 5.0
+telegraph_duration = 1.15
+damage = 28.0
+attack_range = 16.0
+telegraph_shape = &"line"
+telegraph_color = Color(1, 0.1, 0.08, 0.5)
+parameters = {"speed": 17.0, "width": 2.4}

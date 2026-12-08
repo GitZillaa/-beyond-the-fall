@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BossAttackData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://bosses/boss_attack_data.gd" id="1"]
+[ext_resource type="Script" path="res://bosses/attacks/radial_attack.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"guardian_impact"
+display_name = "Crushing Impact"
+attack_script = ExtResource("2")
+cooldown = 5.4
+telegraph_duration = 1.35
+damage = 34.0
+attack_range = 4.2
+telegraph_shape = &"target"
+telegraph_color = Color(0.9, 0.08, 0.2, 0.48)
+parameters = {"targeted": true}

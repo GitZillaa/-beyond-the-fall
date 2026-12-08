@@ -19,6 +19,11 @@ var overview_text: Label
 var cooldown_refresh: float = 0.0
 var run_time_label: Label
 var run_stats_label: Label
+var boss_panel: VBoxContainer
+var boss_name_label: Label
+var boss_health_bar: ProgressBar
+var boss_phase_label: Label
+var active_boss: BossController
 
 
 func _ready() -> void:
@@ -29,6 +34,7 @@ func _ready() -> void:
 	create_slot_display()
 	create_inventory_overview()
 	create_run_display()
+	create_boss_display()
 	health.health_changed.connect(_on_health_changed)
 	xp.xp_changed.connect(_on_xp_changed)
 	inventory.inventory_changed.connect(_refresh_inventory)
@@ -36,6 +42,10 @@ func _ready() -> void:
 	EventBus.run_time_changed.connect(_on_run_time_changed)
 	EventBus.run_stats_changed.connect(_refresh_run_stats)
 	EventBus.run_state_changed.connect(_on_run_state_changed)
+	EventBus.boss_encounter_started.connect(_on_boss_encounter_started)
+	EventBus.boss_encounter_ended.connect(_on_boss_encounter_ended)
+	EventBus.boss_health_changed.connect(_on_boss_health_changed)
+	EventBus.boss_phase_changed.connect(_on_boss_phase_changed)
 	_on_health_changed(health.current_health, health.max_health)
 	_on_xp_changed(xp.current_xp, xp.required_xp, xp.level)
 	_refresh_inventory()
@@ -85,6 +95,27 @@ func create_health_bar() -> void:
 	add_child(health_label)
 	health_bar = _make_bar(Vector2(25, 45), Vector2(280, 22), Color("#D93636"), 4)
 	add_child(health_bar)
+
+
+func create_boss_display() -> void:
+	boss_panel = VBoxContainer.new()
+	boss_panel.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	boss_panel.position = Vector2(-300, 18)
+	boss_panel.size = Vector2(600, 82)
+	boss_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	boss_name_label = Label.new()
+	boss_name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	boss_name_label.add_theme_font_size_override("font_size", 22)
+	boss_panel.add_child(boss_name_label)
+	boss_health_bar = _make_bar(Vector2.ZERO, Vector2(600, 22), Color("#D63447"), 5)
+	boss_health_bar.custom_minimum_size = Vector2(600, 22)
+	boss_panel.add_child(boss_health_bar)
+	boss_phase_label = Label.new()
+	boss_phase_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	boss_phase_label.add_theme_font_size_override("font_size", 15)
+	boss_panel.add_child(boss_phase_label)
+	add_child(boss_panel)
+	boss_panel.hide()
 
 
 func create_xp_display() -> void:
@@ -213,8 +244,9 @@ func _on_run_time_changed(elapsed_time: float) -> void:
 
 
 func _refresh_run_stats() -> void:
-	var text: String = "Kills: %d   Difficulty: %d" % [
+	var text: String = "Kills: %d   Bosses: %d   Difficulty: %d" % [
 		game_manager.enemies_killed,
+		game_manager.bosses_killed,
 		game_manager.difficulty_level,
 	]
 	if OS.is_debug_build():
@@ -225,6 +257,42 @@ func _refresh_run_stats() -> void:
 func _on_run_state_changed(_previous: int, current: int) -> void:
 	if overview.visible and current != GameManager.GameState.PAUSED:
 		overview.hide()
+
+
+func _on_boss_encounter_started(boss: Node) -> void:
+	active_boss = boss as BossController
+	if active_boss == null:
+		return
+	boss_name_label.text = active_boss.data.display_name
+	boss_phase_label.text = "PHASE 1"
+	boss_phase_label.add_theme_color_override("font_color", Color.WHITE)
+	boss_health_bar.max_value = active_boss.health.max_health
+	boss_health_bar.value = active_boss.health.current_health
+	boss_panel.show()
+
+
+func _on_boss_encounter_ended(boss: Node) -> void:
+	if boss != active_boss:
+		return
+	active_boss = null
+	boss_panel.hide()
+
+
+func _on_boss_health_changed(boss: Node, current: float, maximum: float) -> void:
+	if boss != active_boss:
+		return
+	boss_health_bar.max_value = maximum
+	boss_health_bar.value = current
+
+
+func _on_boss_phase_changed(boss: Node, new_phase: int) -> void:
+	if boss != active_boss:
+		return
+	boss_phase_label.text = "PHASE %d  -  ENRAGED" % new_phase
+	boss_phase_label.add_theme_color_override("font_color", Color("#FF9F1C"))
+	var tween := boss_phase_label.create_tween()
+	tween.tween_property(boss_phase_label, "modulate", Color.WHITE * 1.6, 0.15)
+	tween.tween_property(boss_phase_label, "modulate", Color.WHITE, 0.45)
 
 
 func _refresh_overview() -> void:

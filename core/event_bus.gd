@@ -8,6 +8,8 @@ signal run_time_changed(elapsed_time: float)
 signal run_state_changed(previous_state: int, current_state: int)
 signal run_stats_changed
 signal difficulty_changed(level: int, values: Dictionary)
+signal world_generation_started(seed_value: int)
+signal world_generation_finished(success: bool, generation_ms: float)
 
 # Player Events
 signal player_died
@@ -20,6 +22,10 @@ signal xp_collected(amount: int)
 # Combat Events
 signal enemy_killed(enemy_id: StringName)
 signal boss_defeated(boss_id: StringName)
+signal boss_encounter_started(boss: Node)
+signal boss_encounter_ended(boss: Node)
+signal boss_health_changed(boss: Node, current: float, maximum: float)
+signal boss_phase_changed(boss: Node, phase: int)
 signal damage_dealt(amount: float, position: Vector3, critical: bool)
 
 # Loot Events

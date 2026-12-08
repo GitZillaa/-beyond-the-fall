@@ -12,6 +12,9 @@ extends Resource
 @export var runner_weight_curve: Curve
 @export var brute_weight_curve: Curve
 @export var jumper_weight_curve: Curve
+@export var sky_stalker_weight_curve: Curve
+@export var wisp_weight_curve: Curve
+@export var flying_enemy_limit_curve: Curve
 @export var elite_chance_curve: Curve
 @export var elite_health_multiplier: float = 2.5
 @export var elite_damage_multiplier: float = 1.6

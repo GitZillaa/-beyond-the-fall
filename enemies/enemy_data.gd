@@ -32,6 +32,30 @@ extends Resource
 @export var behavior_script: Script
 @export var behavior_parameters: Dictionary = {}
 
+@export_group("Traversal")
+@export_range(0.0, 89.0, 1.0) var maximum_safe_slope_degrees: float = 45.0
+@export var maximum_step_height: float = 0.5
+@export var maximum_jump_height: float = 1.2
+@export var maximum_jump_distance: float = 1.5
+@export var jump_cooldown: float = 1.8
+@export var maximum_safe_fall_height: float = 2.0
+@export var can_use_bridges: bool = true
+@export var can_use_ramps: bool = true
+@export var can_jump_obstacles: bool = true
+@export var can_cross_gaps: bool = false
+@export var can_fly: bool = false
+@export var minimum_path_width: float = 1.0
+
+@export_group("Flight")
+@export var flight_height: float = 4.0
+@export var flight_acceleration: float = 10.0
+@export var flight_retreat_distance: float = 5.0
+@export_enum("melee_dive", "ranged_orbit") var flight_behavior: String = "melee_dive"
+@export var preferred_combat_distance: float = 9.0
+@export var projectile_speed: float = 7.0
+@export var projectile_damage: float = 7.0
+@export var projectile_lifetime: float = 5.0
+
 
 func is_valid_definition() -> bool:
 	return id != StringName() and not display_name.is_empty() and base_health > 0.0

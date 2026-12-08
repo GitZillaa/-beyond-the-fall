@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="BossData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://bosses/boss_data.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/bosses/attacks/overseer_volley.tres" id="2"]
+[ext_resource type="Resource" path="res://resources/bosses/attacks/overseer_beam.tres" id="3"]
+[ext_resource type="Resource" path="res://resources/bosses/attacks/overseer_zones.tres" id="4"]
+[ext_resource type="Resource" path="res://resources/bosses/attacks/overseer_reposition.tres" id="5"]
+[ext_resource type="Script" path="res://bosses/boss_attack_data.gd" id="6"]
+
+[resource]
+script = ExtResource("1")
+id = &"overseer"
+display_name = "The Overseer"
+max_health = 1450.0
+contact_damage = 12.0
+damage_resistance = 0.14
+knockback_resistance = 1.0
+resistances = {&"pulse": 0.12, &"shockwave": 0.2, &"chain_lightning": 0.25}
+movement_speed = 5.2
+acceleration = 11.0
+activation_radius = 24.0
+disengage_radius = 40.0
+arena_radius = 14.0
+is_flying = true
+hover_height = 6.5
+placeholder_size = Vector3(2.8, 2.0, 2.8)
+placeholder_color = Color(0.12, 0.55, 0.92, 1)
+enrage_health_ratio = 0.4
+enrage_cooldown_multiplier = 0.58
+enrage_movement_multiplier = 1.5
+phase_one_attacks = Array[ExtResource("6")]([ExtResource("2"), ExtResource("5"), ExtResource("3"), ExtResource("4")])
+enrage_attacks = Array[ExtResource("6")]([ExtResource("2"), ExtResource("4"), ExtResource("5"), ExtResource("3")])
+xp_reward = 275
+loot_id = &"overseer_lens"
+loot_color = Color(0.2, 0.85, 1, 1)
