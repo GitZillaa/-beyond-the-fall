@@ -7,6 +7,7 @@ extends Resource
 @export_multiline var description: String
 @export var icon: Texture2D
 @export var rarity: StringName = &"common"
+@export var allowed_character_ids: Array[StringName] = []
 
 @export_group("Combat")
 @export var base_damage: float = 10.0
@@ -37,3 +38,7 @@ func is_valid_definition() -> bool:
 		and attack_script != null
 		and max_level > 0
 	)
+
+
+func is_available_to(character_id: StringName) -> bool:
+	return allowed_character_ids.is_empty() or character_id in allowed_character_ids

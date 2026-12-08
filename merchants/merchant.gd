@@ -1,6 +1,8 @@
 class_name Merchant
 extends StaticBody3D
 
+signal relocation_ready
+
 @export var interaction_range: float = 3.0
 @export var base_reroll_cost: int = 25
 
@@ -12,8 +14,12 @@ var offers: Array[Dictionary] = []
 var purchased: Array[bool] = []
 var reroll_count: int = 0
 var rng := RandomNumberGenerator.new()
+var menu_open: bool = false
+var relocation_pending: bool = false
+var beam_time: float = 0.0
 
 @onready var prompt: Label3D = $Prompt
+@onready var marker_beam: MeshInstance3D = $MarkerBeam
 
 
 func configure(id: StringName, table: LootTable, seed_value: int, player: CharacterBody3D) -> void:
@@ -32,8 +38,12 @@ func _ready() -> void:
 	prompt.hide()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	prompt.visible = is_instance_valid(target) and global_position.distance_to(target.global_position) <= interaction_range
+	beam_time += delta
+	var pulse: float = 1.0 + sin(beam_time * 1.8) * 0.08
+	marker_beam.scale = Vector3(pulse, 1.0, pulse)
+	marker_beam.transparency = 0.22 - sin(beam_time * 1.8) * 0.12
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -48,6 +58,20 @@ func _unhandled_input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 
+func set_menu_open(value: bool) -> void:
+	menu_open = value
+	if not menu_open and relocation_pending:
+		relocation_pending = false
+		relocation_ready.emit()
+
+
+func request_relocation() -> void:
+	if menu_open:
+		relocation_pending = true
+		return
+	relocation_ready.emit()
+
+
 func get_reroll_cost() -> int:
 	return base_reroll_cost * (reroll_count + 1)
 
@@ -57,7 +81,13 @@ func is_offer_available(index: int) -> bool:
 
 
 func offer_requires_replacement(index: int) -> bool:
-	if not is_offer_available(index) or int(offers[index].get("kind", -1)) != LootTable.RewardKind.CONSUMABLE:
+	if not is_offer_available(index):
+		return false
+	var kind: int = int(offers[index].get("kind", -1))
+	if kind == LootTable.RewardKind.NEW_WEAPON:
+		var inventory := target.get_node_or_null("BuildInventory") as BuildInventory
+		return inventory != null and not inventory.has_free_weapon_slot()
+	if kind != LootTable.RewardKind.CONSUMABLE:
 		return false
 	var controller := target.get_node_or_null("ConsumableController") as ConsumableController
 	var definition: ConsumableData = controller.get_definition(offers[index].get("id", &"")) if controller != null else null

@@ -12,6 +12,7 @@ const MOVEMENT_SPEED := &"movement_speed"
 const MAX_HEALTH := &"max_health"
 const XP_MAGNET_RADIUS := &"xp_magnet_radius"
 const XP_GAIN := &"xp_gain"
+const HEALTH_REGENERATION := &"health_regeneration"
 
 var base_values: Dictionary = {
 	WEAPON_DAMAGE: 1.0,
@@ -23,6 +24,7 @@ var base_values: Dictionary = {
 	MAX_HEALTH: 100.0,
 	XP_MAGNET_RADIUS: 3.0,
 	XP_GAIN: 1.0,
+	HEALTH_REGENERATION: 0.75,
 }
 var flat_bonuses: Dictionary = {}
 var additive_bonuses: Dictionary = {}
@@ -36,6 +38,7 @@ func _ready() -> void:
 	base_values[MAX_HEALTH] = health.max_health
 	_apply_runtime_stat(MAX_HEALTH)
 	_apply_runtime_stat(MOVEMENT_SPEED)
+	_apply_runtime_stat(HEALTH_REGENERATION)
 
 
 func get_value(stat_id: StringName) -> float:
@@ -78,10 +81,23 @@ func reset_run_modifiers() -> void:
 	multiplicative_bonuses.clear()
 	_apply_runtime_stat(MAX_HEALTH)
 	_apply_runtime_stat(MOVEMENT_SPEED)
+	_apply_runtime_stat(HEALTH_REGENERATION)
 	for stat_id: StringName in base_values:
 		var value: float = get_value(stat_id)
 		stats_changed.emit(stat_id, value)
 		EventBus.player_stats_changed.emit(stat_id, value)
+
+
+func apply_character(definition: CharacterData) -> void:
+	if definition == null:
+		return
+	for stat_key: Variant in definition.base_stats:
+		var stat_id := StringName(stat_key)
+		var base: float = float(base_values.get(stat_id, 0.0))
+		set_modifier(stat_id, StringName("character_base_%s" % stat_id), float(definition.base_stats[stat_key]) - base)
+	for stat_key: Variant in definition.stat_modifiers:
+		var stat_id := StringName(stat_key)
+		set_modifier(stat_id, StringName("character_modifier_%s" % stat_id), 0.0, float(definition.stat_modifiers[stat_key]))
 
 
 func _set_source(
@@ -120,3 +136,5 @@ func _apply_runtime_stat(stat_id: StringName) -> void:
 		health.set_max_health(get_value(MAX_HEALTH), true)
 	elif stat_id == MOVEMENT_SPEED and is_instance_valid(movement):
 		movement.set("speed_multiplier", get_value(MOVEMENT_SPEED))
+	elif stat_id == HEALTH_REGENERATION and is_instance_valid(health):
+		health.regeneration_per_second = maxf(get_value(HEALTH_REGENERATION), 0.0)

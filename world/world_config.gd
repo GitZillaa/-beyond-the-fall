@@ -33,8 +33,8 @@ extends Resource
 @export_range(0.0, 1.0, 0.01) var rare_chest_probability: float = 0.20
 @export_range(0.0, 1.0, 0.01) var legendary_chest_probability: float = 0.05
 @export var minimum_dynamic_chest_player_distance: float = 18.0
-@export_range(0, 10, 1) var minimum_merchant_count: int = 2
-@export_range(0, 10, 1) var maximum_merchant_count: int = 3
+@export_range(1, 10, 1) var merchant_relocation_interval: int = 3
+@export var minimum_merchant_relocation_distance: float = 35.0
 
 @export_group("Generation Limits")
 @export_range(1, 100, 1) var maximum_generation_attempts: int = 12
@@ -64,8 +64,8 @@ func validate() -> PackedStringArray:
 		errors.append("reserved_boss_arenas must leave room for the start module")
 	if minimum_boss_start_distance < 0.0:
 		errors.append("minimum_boss_start_distance cannot be negative")
-	if maximum_merchant_count < minimum_merchant_count:
-		errors.append("maximum_merchant_count cannot be lower than minimum_merchant_count")
+	if merchant_relocation_interval < 1 or minimum_merchant_relocation_distance < 0.0:
+		errors.append("merchant relocation settings are invalid")
 	if not is_equal_approx(normal_chest_probability + rare_chest_probability + legendary_chest_probability, 1.0):
 		errors.append("regular chest probabilities must total 1.0")
 	if maximum_generation_attempts < 1 or maximum_placement_attempts < 1:

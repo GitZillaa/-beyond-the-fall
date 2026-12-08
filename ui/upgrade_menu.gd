@@ -19,6 +19,7 @@ const GENERAL_UPGRADES: Dictionary = {
 	&"range": "EXTENDED REACH\n+15% attack range",
 	&"critical": "PRECISION\n+5% critical chance",
 	&"xp_gain": "INSIGHT\n+10% XP gained",
+	&"regeneration": "RENEWAL\n+10% health regeneration",
 }
 
 
@@ -126,12 +127,16 @@ func _choose_loot(reward: Dictionary) -> void:
 	if int(reward.get("kind", -1)) == LootTable.RewardKind.CONSUMABLE and controller != null:
 		var definition: ConsumableData = controller.get_definition(reward.get("id", &""))
 		if controller.requires_replacement(definition):
-			_show_replacement_confirmation(reward, definition)
+			_show_consumable_replacement(reward, definition)
 			return
+	if int(reward.get("kind", -1)) == LootTable.RewardKind.NEW_WEAPON and not inventory.has_free_weapon_slot():
+		var weapon_definition: WeaponData = inventory.get_weapon_definition(reward.get("id", &""))
+		_show_loot_weapon_replacement(reward, weapon_definition)
+		return
 	_complete_loot_choice(reward, -1)
 
 
-func _show_replacement_confirmation(reward: Dictionary, definition: ConsumableData) -> void:
+func _show_consumable_replacement(reward: Dictionary, definition: ConsumableData) -> void:
 	title_label.text = "REPLACE CONSUMABLE?"
 	for child: Node in options_container.get_children():
 		options_container.remove_child(child)
@@ -145,6 +150,23 @@ func _show_replacement_confirmation(reward: Dictionary, definition: ConsumableDa
 		options_container.add_child(confirm)
 	var cancel := Button.new()
 	cancel.text = "KEEP CURRENT CONSUMABLES"
+	cancel.custom_minimum_size = Vector2(460, 60)
+	cancel.pressed.connect(_render_loot_options)
+	options_container.add_child(cancel)
+
+
+func _show_loot_weapon_replacement(reward: Dictionary, definition: WeaponData) -> void:
+	title_label.text = "REPLACE WEAPON?"
+	_clear_options()
+	for index: int in range(inventory.weapons.size()):
+		var current: WeaponInstance = inventory.weapons[index]
+		var confirm := Button.new()
+		confirm.text = "REPLACE SLOT %d: %s%s WITH %s" % [index + 1, "[ULTRA] " if current.data.is_ultra else "", current.data.display_name, definition.display_name]
+		confirm.custom_minimum_size = Vector2(460, 62)
+		confirm.pressed.connect(_complete_loot_choice.bind(reward, index))
+		options_container.add_child(confirm)
+	var cancel := Button.new()
+	cancel.text = "CANCEL - KEEP CURRENT WEAPONS"
 	cancel.custom_minimum_size = Vector2(460, 60)
 	cancel.pressed.connect(_render_loot_options)
 	options_container.add_child(cancel)
@@ -164,15 +186,14 @@ func _complete_loot_choice(reward: Dictionary, replacement_slot: int) -> void:
 
 func _build_candidates() -> Array[Dictionary]:
 	var candidates: Array[Dictionary] = []
-	if inventory.has_free_weapon_slot():
-		for definition: WeaponData in BuildInventory.WEAPON_DEFINITIONS:
-			if inventory.get_weapon(definition.id) == null:
-				candidates.append({
-					"key": "new_weapon:%s" % definition.id,
-					"kind": &"new_weapon",
-					"id": definition.id,
-					"label": "NEW WEAPON: %s\n%s" % [definition.display_name, definition.description],
-				})
+	for definition: WeaponData in BuildInventory.WEAPON_DEFINITIONS:
+		if inventory.get_weapon(definition.id) == null and inventory.is_weapon_compatible(definition.id):
+			candidates.append({
+				"key": "new_weapon:%s" % definition.id,
+				"kind": &"new_weapon",
+				"id": definition.id,
+				"label": "NEW WEAPON: %s\n%s" % [definition.display_name, definition.description],
+			})
 	for weapon: WeaponInstance in inventory.weapons:
 		if weapon.can_level_up():
 			candidates.append({
@@ -211,6 +232,9 @@ func _build_candidates() -> Array[Dictionary]:
 func _choose_upgrade(candidate: Dictionary) -> void:
 	var kind: StringName = candidate["kind"]
 	var id: StringName = candidate["id"]
+	if kind == &"new_weapon" and not inventory.has_free_weapon_slot():
+		_show_upgrade_weapon_replacement(candidate)
+		return
 	var applied: bool = false
 	match kind:
 		&"new_weapon": applied = inventory.add_weapon(id)
@@ -228,6 +252,42 @@ func _choose_upgrade(candidate: Dictionary) -> void:
 		show_next_upgrade()
 		return
 	_finish_selection()
+
+
+func _show_upgrade_weapon_replacement(candidate: Dictionary) -> void:
+	title_label.text = "CHOOSE WEAPON TO REPLACE"
+	_clear_options()
+	var definition: WeaponData = inventory.get_weapon_definition(candidate["id"])
+	for index: int in range(inventory.weapons.size()):
+		var current: WeaponInstance = inventory.weapons[index]
+		var confirm := Button.new()
+		confirm.text = "REPLACE SLOT %d: %s%s WITH %s" % [index + 1, "[ULTRA] " if current.data.is_ultra else "", current.data.display_name, definition.display_name]
+		confirm.custom_minimum_size = Vector2(460, 62)
+		confirm.pressed.connect(_complete_upgrade_weapon_replacement.bind(candidate, index))
+		options_container.add_child(confirm)
+	var cancel := Button.new()
+	cancel.text = "CANCEL"
+	cancel.custom_minimum_size = Vector2(460, 60)
+	cancel.pressed.connect(show_next_upgrade)
+	options_container.add_child(cancel)
+
+
+func _complete_upgrade_weapon_replacement(candidate: Dictionary, slot: int) -> void:
+	if not inventory.replace_weapon(slot, candidate["id"]):
+		push_warning("Weapon replacement failed")
+		show_next_upgrade()
+		return
+	active_level = -1
+	if not pending_levels.is_empty():
+		show_next_upgrade()
+		return
+	_finish_selection()
+
+
+func _clear_options() -> void:
+	for child: Node in options_container.get_children():
+		options_container.remove_child(child)
+		child.queue_free()
 
 
 func _finish_selection() -> void:

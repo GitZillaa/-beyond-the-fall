@@ -50,7 +50,7 @@ func apply_reward(reward: Dictionary, player: CharacterBody3D, game_manager: Gam
 			xp.add_xp(amount)
 			return true
 		RewardKind.NEW_WEAPON:
-			return inventory != null and inventory.add_weapon(reward_id)
+			return inventory != null and inventory.receive_weapon(reward_id, replacement_slot)
 		RewardKind.WEAPON_UPGRADE:
 			return inventory != null and inventory.upgrade_weapon(reward_id)
 		RewardKind.PASSIVE_ITEM:
@@ -95,7 +95,7 @@ func _is_valid(entry: Dictionary, player: CharacterBody3D) -> bool:
 			var health := player.get_node_or_null("HealthComponent") as HealthComponent
 			return health != null and not health.is_dead and health.current_health < health.max_health
 		RewardKind.NEW_WEAPON:
-			return inventory != null and inventory.has_free_weapon_slot() and inventory.get_weapon(reward_id) == null and inventory.get_weapon_definition(reward_id) != null
+			return inventory != null and inventory.get_weapon(reward_id) == null and inventory.is_weapon_compatible(reward_id)
 		RewardKind.WEAPON_UPGRADE:
 			var weapon: WeaponInstance = inventory.get_weapon(reward_id) if inventory != null else null
 			return weapon != null and weapon.can_level_up()

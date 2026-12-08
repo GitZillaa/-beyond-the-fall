@@ -3,7 +3,7 @@ extends Node
 
 signal inventory_changed
 
-@export_range(1, 12, 1) var weapon_slot_count: int = 3
+@export_range(1, 12, 1) var weapon_slot_count: int = 4
 @export_range(1, 12, 1) var item_slot_count: int = 4
 
 const WEAPON_DEFINITIONS: Array[WeaponData] = [
@@ -28,12 +28,14 @@ const ITEM_DEFINITIONS: Array[ItemData] = [
 	preload("res://resources/items/accelerator.tres"),
 	preload("res://resources/items/magnet_core.tres"),
 	preload("res://resources/items/precision_lens.tres"),
+	preload("res://resources/items/troll_heart.tres"),
 ]
 
 var weapons: Array[WeaponInstance] = []
 var items: Array[ItemInstance] = []
 var general_upgrade_levels: Dictionary = {}
 var completed_fusions: Dictionary = {}
+var active_character_id: StringName = &"mudling"
 
 @onready var stats: PlayerStats = $"../PlayerStats"
 
@@ -42,12 +44,13 @@ func _ready() -> void:
 	add_weapon(&"pulse")
 
 
-func reset_for_run() -> void:
+func reset_for_run(starting_weapon_id: StringName = &"pulse", character_id: StringName = &"mudling") -> void:
 	weapons.clear()
 	items.clear()
 	general_upgrade_levels.clear()
 	completed_fusions.clear()
-	add_weapon(&"pulse")
+	active_character_id = character_id
+	add_weapon(starting_weapon_id)
 
 
 func get_weapon_definition(id: StringName) -> WeaponData:
@@ -67,9 +70,18 @@ func get_fusion_recipe(id: StringName) -> FusionRecipe:
 	return null
 
 
+func is_weapon_compatible(id: StringName) -> bool:
+	var definition: WeaponData = get_weapon_definition(id)
+	return definition != null and definition.is_available_to(active_character_id)
+
+
+func is_fusion_compatible(recipe: FusionRecipe) -> bool:
+	return recipe != null and recipe.result_weapon != null and recipe.is_available_to(active_character_id) and recipe.result_weapon.is_available_to(active_character_id)
+
+
 func can_fuse(id: StringName) -> bool:
 	var recipe: FusionRecipe = get_fusion_recipe(id)
-	if recipe == null or not recipe.is_valid_definition() or completed_fusions.has(id):
+	if recipe == null or not recipe.is_valid_definition() or not is_fusion_compatible(recipe) or completed_fusions.has(id):
 		return false
 	var weapon: WeaponInstance = get_weapon(recipe.weapon_id)
 	var item: ItemInstance = get_item(recipe.required_item_id)
@@ -133,12 +145,31 @@ func has_free_item_slot() -> bool:
 
 
 func add_weapon(id: StringName) -> bool:
-	if get_weapon(id) != null or not has_free_weapon_slot():
+	if get_weapon(id) != null or not has_free_weapon_slot() or not is_weapon_compatible(id):
 		return false
 	var definition: WeaponData = get_weapon_definition(id)
 	if definition == null or not definition.is_valid_definition():
 		return false
 	weapons.append(WeaponInstance.new(definition))
+	_emit_inventory_changed()
+	return true
+
+
+func receive_weapon(id: StringName, replacement_slot: int = -1) -> bool:
+	if get_weapon(id) != null or not is_weapon_compatible(id):
+		return false
+	if has_free_weapon_slot():
+		return add_weapon(id)
+	return replace_weapon(replacement_slot, id)
+
+
+func replace_weapon(slot: int, id: StringName) -> bool:
+	if slot < 0 or slot >= weapons.size() or get_weapon(id) != null or not is_weapon_compatible(id):
+		return false
+	var definition: WeaponData = get_weapon_definition(id)
+	if definition == null or not definition.is_valid_definition():
+		return false
+	weapons[slot] = WeaponInstance.new(definition)
 	_emit_inventory_changed()
 	return true
 
@@ -191,6 +222,7 @@ func apply_general_upgrade(id: StringName) -> bool:
 		&"range": stats.set_modifier(PlayerStats.WEAPON_RANGE, source_id, 0.0, 0.15 * level)
 		&"critical": stats.set_modifier(PlayerStats.CRITICAL_CHANCE, source_id, 0.05 * level)
 		&"xp_gain": stats.set_modifier(PlayerStats.XP_GAIN, source_id, 0.0, 0.1 * level)
+		&"regeneration": stats.set_modifier(PlayerStats.HEALTH_REGENERATION, source_id, 0.0, 0.1 * level)
 		_:
 			general_upgrade_levels.erase(id)
 			return false
@@ -200,7 +232,7 @@ func apply_general_upgrade(id: StringName) -> bool:
 
 func _apply_item_modifier(item: ItemInstance) -> void:
 	var definition: ItemData = item.data
-	var amount: float = definition.value_per_level * item.level
+	var amount: float = definition.get_value_for_level(item.level)
 	var source_id := StringName("item_%s" % definition.id)
 	match definition.modifier_type:
 		"flat": stats.set_modifier(definition.stat_id, source_id, amount)

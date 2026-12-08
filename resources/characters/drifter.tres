@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CharacterData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://characters/character_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"drifter"
+display_name = "Drifter"
+description = "A fragile wanderer awaiting a future specialty."
+starting_weapon_id = &"pulse"
+base_stats = {&"max_health": 80.0, &"health_regeneration": 0.4}
+stat_modifiers = {}
+advantages = PackedStringArray("Future mobility specialist")
+disadvantages = PackedStringArray("80 HP", "Low regeneration")
+unlocked_by_default = false

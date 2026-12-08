@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CharacterData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://characters/character_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"mudling"
+display_name = "Mudling"
+description = "A resilient survivor built to endure long runs."
+starting_weapon_id = &"pulse"
+base_stats = {&"max_health": 120.0, &"health_regeneration": 0.75}
+stat_modifiers = {}
+advantages = PackedStringArray("120 HP", "Stable regeneration")
+disadvantages = PackedStringArray("No specialized offense")
+unlocked_by_default = true

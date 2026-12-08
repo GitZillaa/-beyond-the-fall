@@ -64,6 +64,7 @@ func _on_merchant_open_requested(merchant: Node) -> void:
 	active_merchant = merchant as Merchant
 	if active_merchant == null:
 		return
+	active_merchant.set_menu_open(true)
 	EventBus.upgrade_selection_started.emit()
 	overlay.show()
 	_refresh_offers()
@@ -102,6 +103,10 @@ func _show_replacement_confirmation(index: int) -> void:
 	for child: Node in offers_container.get_children():
 		offers_container.remove_child(child)
 		child.queue_free()
+	var kind: int = int(active_merchant.offers[index].get("kind", -1))
+	if kind == LootTable.RewardKind.NEW_WEAPON:
+		_show_weapon_replacement(index)
+		return
 	var controller := active_merchant.target.get_node_or_null("ConsumableController") as ConsumableController
 	var definition: ConsumableData = controller.get_definition(active_merchant.offers[index].get("id", &""))
 	for slot_index: int in range(ConsumableController.SLOT_COUNT):
@@ -112,6 +117,23 @@ func _show_replacement_confirmation(index: int) -> void:
 		offers_container.add_child(confirm)
 	var cancel := Button.new()
 	cancel.text = "KEEP CURRENT CONSUMABLE"
+	cancel.custom_minimum_size = Vector2(560, 55)
+	cancel.pressed.connect(_refresh_offers)
+	offers_container.add_child(cancel)
+
+
+func _show_weapon_replacement(offer_index: int) -> void:
+	var inventory := active_merchant.target.get_node_or_null("BuildInventory") as BuildInventory
+	var definition: WeaponData = inventory.get_weapon_definition(active_merchant.offers[offer_index].get("id", &""))
+	for slot_index: int in range(inventory.weapons.size()):
+		var current: WeaponInstance = inventory.weapons[slot_index]
+		var confirm := Button.new()
+		confirm.text = "REPLACE SLOT %d: %s%s WITH %s" % [slot_index + 1, "[ULTRA] " if current.data.is_ultra else "", current.data.display_name, definition.display_name]
+		confirm.custom_minimum_size = Vector2(560, 62)
+		confirm.pressed.connect(_purchase.bind(offer_index, slot_index))
+		offers_container.add_child(confirm)
+	var cancel := Button.new()
+	cancel.text = "CANCEL - KEEP CURRENT WEAPONS"
 	cancel.custom_minimum_size = Vector2(560, 55)
 	cancel.pressed.connect(_refresh_offers)
 	offers_container.add_child(cancel)
@@ -138,10 +160,14 @@ func _close_menu() -> void:
 	if not overlay.visible:
 		return
 	overlay.hide()
+	if is_instance_valid(active_merchant):
+		active_merchant.set_menu_open(false)
 	active_merchant = null
 	EventBus.upgrade_selection_finished.emit()
 
 
 func _on_run_ended(_reason: String) -> void:
 	overlay.hide()
+	if is_instance_valid(active_merchant):
+		active_merchant.set_menu_open(false)
 	active_merchant = null

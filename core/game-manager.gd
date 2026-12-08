@@ -13,10 +13,18 @@ enum GameState {
 
 signal state_changed(previous: GameState, current: GameState)
 
-@export var debug_start_loadout: bool = OS.is_debug_build()
+@export var debug_start_loadout: bool = false
+@export var debug_unlock_all_characters: bool = false
+@export var character_definitions: Array[CharacterData] = [
+	preload("res://resources/characters/mudling.tres"),
+	preload("res://resources/characters/drifter.tres"),
+	preload("res://resources/characters/arcana.tres"),
+	preload("res://resources/characters/zapper.tres"),
+]
 
 static var auto_start_next_scene: bool = false
 static var run_sequence: int = 0
+static var pending_character_id: StringName = &"mudling"
 
 var current_state: GameState = GameState.MENU
 var pause_reason: StringName = &""
@@ -40,6 +48,7 @@ var final_weapons: Array[Dictionary] = []
 var final_items: Array[Dictionary] = []
 var equipped_weapons: Array[Dictionary] = []
 var equipped_items: Array[Dictionary] = []
+var selected_character: CharacterData
 var rng := RandomNumberGenerator.new()
 
 @onready var player: CharacterBody3D = $"../../Entities/Player"
@@ -70,6 +79,9 @@ func _ready() -> void:
 	EventBus.inventory_closed.connect(_on_inventory_closed)
 	EventBus.difficulty_changed.connect(_on_difficulty_changed)
 	EventBus.build_inventory_changed.connect(_refresh_equipped_build)
+	selected_character = get_character(pending_character_id)
+	if selected_character == null and not character_definitions.is_empty():
+		selected_character = character_definitions[0]
 	_show_main_menu_state()
 	if auto_start_next_scene:
 		auto_start_next_scene = false
@@ -146,6 +158,26 @@ func start_run(custom_seed: int = -1) -> void:
 	EventBus.world_generation_finished.emit(true, world_generator.generation_duration_ms)
 
 
+func get_character(id: StringName) -> CharacterData:
+	for definition: CharacterData in character_definitions:
+		if definition.id == id:
+			return definition
+	return null
+
+
+func is_character_available(definition: CharacterData) -> bool:
+	return definition != null and definition.is_valid_definition() and (definition.unlocked_by_default or debug_unlock_all_characters)
+
+
+func select_character(id: StringName) -> bool:
+	var definition: CharacterData = get_character(id)
+	if not is_character_available(definition):
+		return false
+	selected_character = definition
+	pending_character_id = id
+	return true
+
+
 func end_run(reason: String = "player_death", completed: bool = false) -> void:
 	if not run_active:
 		return
@@ -195,6 +227,8 @@ func restart_run() -> void:
 	if current_state not in [GameState.GAME_OVER, GameState.RUN_COMPLETED]:
 		return
 	auto_start_next_scene = true
+	if selected_character != null:
+		pending_character_id = selected_character.id
 	change_state(GameState.LOADING)
 	get_tree().paused = false
 	get_tree().reload_current_scene()
@@ -202,6 +236,7 @@ func restart_run() -> void:
 
 func return_to_main_menu() -> void:
 	auto_start_next_scene = false
+	pending_character_id = &"mudling"
 	run_active = false
 	change_state(GameState.LOADING)
 	get_tree().paused = false
@@ -270,8 +305,11 @@ func _reset_player() -> void:
 	player.global_position = Vector3.ZERO
 	movement.call("reset_for_run")
 	player_stats.reset_run_modifiers()
+	player_stats.apply_character(selected_character)
 	consumables.reset_for_run()
-	inventory.reset_for_run()
+	var starting_weapon: StringName = selected_character.starting_weapon_id if selected_character != null else &"pulse"
+	var character_id: StringName = selected_character.id if selected_character != null else &"mudling"
+	inventory.reset_for_run(starting_weapon, character_id)
 	xp.reset_progress()
 	player_health.reset_health()
 

@@ -4,7 +4,7 @@ extends RefCounted
 var material_cache: Dictionary = {}
 
 
-func build_module(parent: Node3D, entry: Dictionary, spawn_registry: WorldSpawnRegistry, spawn_count: int) -> Node3D:
+func build_module(parent: Node3D, entry: Dictionary, spawn_registry: WorldSpawnRegistry, spawn_count: int, world_seed: int = 0) -> Node3D:
 	var data: WorldModuleData = entry["data"]
 	var root := Node3D.new()
 	root.name = "Module_%02d_%s" % [int(entry["index"]), String(data.id)]
@@ -29,6 +29,7 @@ func build_module(parent: Node3D, entry: Dictionary, spawn_registry: WorldSpawnR
 			_build_secret(root, data)
 		_:
 			pass
+	_build_traversal_walls(root, data, world_seed ^ (int(entry["index"]) * 7919))
 	spawn_registry.register_module(int(entry["index"]), data, root.global_transform, spawn_count)
 	return root
 
@@ -48,7 +49,58 @@ func build_connection(parent: Node3D, index: int, from_position: Vector3, to_pos
 	body.transform = Transform3D(basis, from_position.lerp(to_position, 0.5) - basis_y * 0.3)
 	body.set_meta("traversal", traversal)
 	parent.add_child(body)
+	_build_connection_wall(parent, index, from_position, to_position, width, traversal)
 	return body
+
+
+func _build_traversal_walls(root: Node3D, data: WorldModuleData, seed_value: int) -> void:
+	if data.module_type in [WorldModuleData.ModuleType.START_ISLAND, WorldModuleData.ModuleType.BRIDGE, WorldModuleData.ModuleType.SECRET_ISLAND]:
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var count: int = 3 if data.module_type == WorldModuleData.ModuleType.ARENA_ISLAND else rng.randi_range(1, 3)
+	var color: Color = _module_color(data.module_type).lightened(0.08)
+	for index: int in range(count):
+		var base_angle: float = TAU * (float(index) + 0.5) / float(count)
+		var angle: float = base_angle + rng.randf_range(-0.3, 0.3)
+		var edge_scale: float = rng.randf_range(0.34, 0.44)
+		var position := Vector3(cos(angle) * data.size.x * edge_scale, 0.0, sin(angle) * data.size.z * edge_scale)
+		if not _is_clear_traversal_wall_position(position, data):
+			continue
+		var height: float = rng.randf_range(4.5, 8.0)
+		var length: float = rng.randf_range(5.0, 10.5)
+		var floating_offset: float = rng.randf_range(0.0, 1.4) if index % 2 == 1 else 0.0
+		position.y = height * 0.5 + floating_offset
+		var wall := _add_box(root, "TraversalWall%d" % index, position, Vector3(0.55, height, length), color)
+		wall.rotation.y = angle + PI * 0.5 + rng.randf_range(-0.22, 0.22)
+		wall.set_meta("traversal_surface", &"wallrun")
+
+
+func _is_clear_traversal_wall_position(position: Vector3, data: WorldModuleData) -> bool:
+	for points: PackedVector3Array in [data.connection_points, data.loot_positions, data.enemy_spawn_points, data.walkable_points]:
+		for point: Vector3 in points:
+			if Vector2(position.x - point.x, position.z - point.z).length() < 3.5:
+				return false
+	return true
+
+
+func _build_connection_wall(parent: Node3D, index: int, from_position: Vector3, to_position: Vector3, width: float, traversal: StringName) -> void:
+	var horizontal := Vector3(to_position.x - from_position.x, 0.0, to_position.z - from_position.z)
+	var horizontal_length: float = horizontal.length()
+	if horizontal_length < 8.0 or (index % 2 != 0 and traversal not in [&"wallrun", &"dash"]):
+		return
+	var direction: Vector3 = horizontal / horizontal_length
+	var side := Vector3(-direction.z, 0.0, direction.x)
+	var wall_height: float = 5.0 + float(index % 3)
+	var wall_length: float = clampf(horizontal_length * 0.38, 5.0, 11.0)
+	var center: Vector3 = from_position.lerp(to_position, 0.5)
+	center += side * (width * 0.5 + 1.45) * (-1.0 if index % 4 == 0 else 1.0)
+	center.y += wall_height * 0.5 + (0.8 if index % 3 == 0 else 0.0)
+	var wall := _make_box_body("ConnectionWall_%02d" % index, Vector3(0.5, wall_height, wall_length), _connection_color(traversal).darkened(0.08))
+	var basis_x: Vector3 = Vector3.UP.cross(direction).normalized()
+	wall.transform = Transform3D(Basis(basis_x, Vector3.UP, direction), center)
+	wall.set_meta("traversal_surface", &"wallrun")
+	parent.add_child(wall)
 
 
 func _build_combat(root: Node3D, data: WorldModuleData) -> void:

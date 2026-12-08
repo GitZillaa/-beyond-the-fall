@@ -41,6 +41,10 @@ var used_regular_chest_slots: Dictionary = {}
 var active_regular_chest_slots: Dictionary = {}
 var last_chest_refill_level: int = 0
 var chest_spawn_sequence: int = 0
+var active_merchant: Merchant
+var merchant_slot_key: String = ""
+var last_merchant_relocation_bucket: int = 0
+var requested_merchant_relocation_bucket: int = 0
 
 @onready var player: CharacterBody3D = $"../../Entities/Player"
 @onready var player_health: HealthComponent = $"../../Entities/Player/HealthComponent"
@@ -89,7 +93,7 @@ func generate_world(seed_value: int) -> bool:
 	connections.name = "Connections"
 	generated_root.add_child(connections)
 	for entry: Dictionary in graph.nodes:
-		module_builder.build_module(modules, entry, spawn_registry, world_config.spawn_points_per_module)
+		module_builder.build_module(modules, entry, spawn_registry, world_config.spawn_points_per_module, current_seed)
 	for index: int in range(graph.connections.size()):
 		var edge: Dictionary = graph.connections[index]
 		module_builder.build_connection(connections, index, edge["start_position"], edge["target_position"], edge["traversal"])
@@ -131,6 +135,10 @@ func clear_world() -> void:
 	active_regular_chest_slots.clear()
 	last_chest_refill_level = 0
 	chest_spawn_sequence = 0
+	active_merchant = null
+	merchant_slot_key = ""
+	last_merchant_relocation_bucket = 0
+	requested_merchant_relocation_bucket = 0
 	for node: Node in get_tree().get_nodes_in_group("bosses"):
 		if is_instance_valid(node):
 			node.free()
@@ -308,39 +316,65 @@ func notify_regular_chest_removed(slot_key: String) -> void:
 
 
 func _on_difficulty_changed(level: int, _values: Dictionary) -> void:
-	if graph == null or level <= last_chest_refill_level:
+	if graph == null:
 		return
-	last_chest_refill_level = level
-	_refill_regular_chests()
+	if level > last_chest_refill_level:
+		last_chest_refill_level = level
+		_refill_regular_chests()
+	var relocation_bucket: int = level / world_config.merchant_relocation_interval
+	if relocation_bucket > last_merchant_relocation_bucket:
+		requested_merchant_relocation_bucket = maxi(requested_merchant_relocation_bucket, relocation_bucket)
+		if is_instance_valid(active_merchant):
+			active_merchant.request_relocation()
 
 
 func _spawn_merchants() -> void:
 	if merchant_scene == null or merchant_stock == null:
 		return
-	var reachable: PackedInt32Array = graph.reachable_from_start(true)
-	var points: Array[Dictionary] = []
-	for entry: Dictionary in graph.nodes:
-		if int(entry["index"]) not in reachable:
+	var points: Array[Dictionary] = _available_merchant_points(Vector3.INF)
+	if points.is_empty():
+		return
+	var point: Dictionary = points[loot_rng.randi_range(0, points.size() - 1)]
+	merchant_slot_key = point["key"]
+	occupied_world_slots[merchant_slot_key] = true
+	active_merchant = merchant_scene.instantiate() as Merchant
+	if active_merchant == null:
+		occupied_world_slots.erase(merchant_slot_key)
+		merchant_slot_key = ""
+		return
+	active_merchant.configure(StringName("merchant_%d" % current_seed), merchant_stock, loot_rng.randi(), player)
+	active_merchant.relocation_ready.connect(_relocate_merchant)
+	generated_root.add_child(active_merchant)
+	active_merchant.global_position = (point["position"] as Vector3) + Vector3.UP * 0.05
+
+
+func _available_merchant_points(previous_position: Vector3) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for point: Dictionary in regular_chest_points:
+		var key: String = point["key"]
+		var position: Vector3 = point["position"]
+		if occupied_world_slots.has(key):
 			continue
-		var data: WorldModuleData = entry["data"]
-		if data.module_type in [WorldModuleData.ModuleType.START_ISLAND, WorldModuleData.ModuleType.ARENA_ISLAND, WorldModuleData.ModuleType.BRIDGE, WorldModuleData.ModuleType.SECRET_ISLAND]:
+		if Vector2(position.x - player.global_position.x, position.z - player.global_position.z).length() < world_config.minimum_dynamic_chest_player_distance:
 			continue
-		var basis := Basis(Vector3.UP, deg_to_rad(float(entry["rotation"])))
-		var transform := Transform3D(basis, entry["position"])
-		for slot: int in range(data.loot_positions.size()):
-			var key: String = "%d:%d" % [int(entry["index"]), slot]
-			if not occupied_world_slots.has(key):
-				points.append({"position": transform * data.loot_positions[slot], "key": key})
-	var desired: int = loot_rng.randi_range(world_config.minimum_merchant_count, world_config.maximum_merchant_count)
-	for index: int in range(mini(desired, points.size())):
-		var point: Dictionary = points.pop_at(loot_rng.randi_range(0, points.size() - 1))
-		occupied_world_slots[point["key"]] = true
-		var merchant := merchant_scene.instantiate() as Merchant
-		if merchant == null:
+		if previous_position != Vector3.INF and Vector2(position.x - previous_position.x, position.z - previous_position.z).length() < world_config.minimum_merchant_relocation_distance:
 			continue
-		merchant.configure(StringName("merchant_%d_%d" % [current_seed, index]), merchant_stock, loot_rng.randi(), player)
-		generated_root.add_child(merchant)
-		merchant.global_position = (point["position"] as Vector3) + Vector3.UP * 0.05
+		result.append(point)
+	return result
+
+
+func _relocate_merchant() -> void:
+	if not is_instance_valid(active_merchant) or graph == null:
+		return
+	var points: Array[Dictionary] = _available_merchant_points(active_merchant.global_position)
+	if points.is_empty():
+		return
+	var point: Dictionary = points[loot_rng.randi_range(0, points.size() - 1)]
+	occupied_world_slots.erase(merchant_slot_key)
+	merchant_slot_key = point["key"]
+	occupied_world_slots[merchant_slot_key] = true
+	active_merchant.global_position = (point["position"] as Vector3) + Vector3.UP * 0.05
+	last_merchant_relocation_bucket = requested_merchant_relocation_bucket
 
 
 func _physics_process(delta: float) -> void:

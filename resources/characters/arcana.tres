@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CharacterData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://characters/character_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"arcana"
+display_name = "Arcana"
+description = "An arcane vessel awaiting a future specialty."
+starting_weapon_id = &"pulse"
+base_stats = {&"max_health": 75.0, &"health_regeneration": 0.5}
+stat_modifiers = {}
+advantages = PackedStringArray("Future ability specialist")
+disadvantages = PackedStringArray("Lowest health")
+unlocked_by_default = false

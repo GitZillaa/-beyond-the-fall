@@ -135,4 +135,14 @@ entries = Array[Dictionary]([{
 "kind": 7,
 "rarity": 1,
 "weight": 6.0
+}, {
+"id": &"troll_heart",
+"kind": 5,
+"rarity": 2,
+"weight": 7.0
+}, {
+"id": &"troll_heart",
+"kind": 6,
+"rarity": 3,
+"weight": 7.0
 }])

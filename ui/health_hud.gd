@@ -229,7 +229,7 @@ func create_consumable_display() -> void:
 
 
 func create_slot_display() -> void:
-	var layout := _make_hud_block(Control.PRESET_BOTTOM_LEFT, 239.0)
+	var layout := _make_hud_block(Control.PRESET_BOTTOM_LEFT, 320.0)
 	layout.add_theme_constant_override("separation", 4)
 
 	layout.add_child(_make_section_title("WEAPONS"))
@@ -581,6 +581,8 @@ func _refresh_overview() -> void:
 	lines.append("")
 	lines.append("Fusion Recipes")
 	for recipe: FusionRecipe in BuildInventory.FUSION_RECIPES:
+		if not inventory.is_fusion_compatible(recipe):
+			continue
 		var marker: String = "READY" if inventory.can_fuse(recipe.id) else ("FUSED" if inventory.completed_fusions.has(recipe.id) else "")
 		lines.append("  %s%s -> %s  %s" % ["[AVAILABLE] " if marker == "READY" else "", inventory.get_fusion_progress(recipe), recipe.display_name, marker])
 	lines.append("")
@@ -601,6 +603,7 @@ func _refresh_overview() -> void:
 		stats.get_value(PlayerStats.XP_MAGNET_RADIUS),
 		stats.get_value(PlayerStats.XP_GAIN),
 	])
+	lines.append("  Health regeneration %.2f HP/s" % stats.get_value(PlayerStats.HEALTH_REGENERATION))
 	overview_text.text = "\n".join(lines)
 
 

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://items/item_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"troll_heart"
+display_name = "Troll Heart"
+description = "Increases continuous health regeneration."
+rarity = &"rare"
+max_level = 5
+stat_id = &"health_regeneration"
+modifier_type = "flat"
+value_per_level = 0.5
+level_values = Array[float]([0.5, 1.0, 1.5, 2.0, 3.0])

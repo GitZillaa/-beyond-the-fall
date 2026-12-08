@@ -14,6 +14,7 @@ signal died
 
 var current_health: float = 0.0
 var is_dead: bool = false
+var regeneration_per_second: float = 0.0
 
 
 func _ready() -> void:
@@ -22,6 +23,12 @@ func _ready() -> void:
 	current_health = max_health
 
 	health_changed.emit(current_health, max_health)
+
+
+func _process(delta: float) -> void:
+	if get_tree().paused or is_dead or current_health >= max_health or regeneration_per_second <= 0.0:
+		return
+	heal(regeneration_per_second * delta)
 
 
 func take_damage(amount: float) -> void:
