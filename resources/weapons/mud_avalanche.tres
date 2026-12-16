@@ -1,6 +1,8 @@
-[gd_resource type="Resource" script_class="WeaponData" load_steps=3 format=3]
-[ext_resource type="Script" path="res://combat/weapon_data.gd" id="1"]
-[ext_resource type="Script" path="res://combat/attacks/fusion_ultra_attack.gd" id="2"]
+[gd_resource type="Resource" script_class="WeaponData" format=3 uid="uid://dddp5tv11ycgo"]
+
+[ext_resource type="Script" uid="uid://ce4gb1fqb5sve" path="res://combat/weapon_data.gd" id="1"]
+[ext_resource type="Script" uid="uid://bte7o3tnxbtpj" path="res://combat/attacks/fusion_ultra_attack.gd" id="2"]
+
 [resource]
 script = ExtResource("1")
 id = &"mud_avalanche"
@@ -16,5 +18,3 @@ attack_script = ExtResource("2")
 is_ultra = true
 fusion_recipe_id = &"mud_avalanche"
 max_level = 6
-damage_per_level = 0.2
-attack_speed_per_level = 0.05

@@ -1,8 +1,11 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene format=3 uid="uid://cfw34d787ed51"]
 
-[ext_resource type="Script" path="res://bosses/boss_controller.gd" id="1"]
-[ext_resource type="Script" path="res://combat/health_component.gd" id="2"]
-[ext_resource type="Script" path="res://combat/status_effect_controller.gd" id="3"]
+[ext_resource type="Script" uid="uid://y3hs6xd2nc1y" path="res://bosses/boss_controller.gd" id="1"]
+[ext_resource type="Script" uid="uid://krk7e1qasx6c" path="res://combat/health_component.gd" id="2"]
+[ext_resource type="Script" uid="uid://e2481sh8uue3" path="res://combat/status_effect_controller.gd" id="3"]
+[ext_resource type="Script" uid="uid://ce5o2ii5nfnnp" path="res://characters/kaykit_character_visual.gd" id="4"]
+[ext_resource type="PackedScene" uid="uid://kf5l2qbfh8sc" path="res://assets/KayKit_Adventurers_2.0_FREE/Characters/gltf/Knight.glb" id="5"]
+[ext_resource type="PackedScene" uid="uid://chvt6x6p5d8ks" path="res://assets/KayKit_Adventurers_2.0_FREE/Characters/gltf/Ranger.glb" id="6"]
 
 [sub_resource type="BoxShape3D" id="1"]
 resource_local_to_scene = true
@@ -12,20 +15,32 @@ size = Vector3(2.5, 3.5, 2.5)
 resource_local_to_scene = true
 size = Vector3(2.5, 3.5, 2.5)
 
-[node name="Boss" type="CharacterBody3D"]
-collision_layer = 1
-collision_mask = 1
+[node name="Boss" type="CharacterBody3D" unique_id=2140324884]
 script = ExtResource("1")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1853097500]
 shape = SubResource("1")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=2086941465]
 mesh = SubResource("2")
 
-[node name="HealthComponent" type="Node" parent="."]
+[node name="GuardianVisual" type="Node3D" parent="." unique_id=179331554]
+script = ExtResource("4")
+model_scene = ExtResource("5")
+target_height = 5.0
+ground_y = -2.4
+required_actor_id = &"guardian"
+
+[node name="OverseerVisual" type="Node3D" parent="." unique_id=707110221]
+script = ExtResource("4")
+model_scene = ExtResource("6")
+target_height = 4.0
+ground_y = -2.0
+required_actor_id = &"overseer"
+
+[node name="HealthComponent" type="Node" parent="." unique_id=2019025487]
 script = ExtResource("2")
 
-[node name="StatusEffectController" type="Node" parent="."]
+[node name="StatusEffectController" type="Node" parent="." unique_id=1123412465]
 script = ExtResource("3")
 slow_resistance = 0.6

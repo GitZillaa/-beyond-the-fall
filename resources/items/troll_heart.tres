@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://clusmehcrr1fm"]
 
-[ext_resource type="Script" path="res://items/item_data.gd" id="1"]
+[ext_resource type="Script" uid="uid://dwg8c3y7nct41" path="res://items/item_data.gd" id="1"]
 
 [resource]
 script = ExtResource("1")
@@ -8,7 +8,6 @@ id = &"troll_heart"
 display_name = "Troll Heart"
 description = "Increases continuous health regeneration."
 rarity = &"rare"
-max_level = 5
 stat_id = &"health_regeneration"
 modifier_type = "flat"
 value_per_level = 0.5

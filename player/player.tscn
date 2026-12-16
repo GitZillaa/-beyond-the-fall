@@ -12,6 +12,10 @@
 [ext_resource type="Script" uid="uid://bnkrmp081yrki" path="res://characters/drifter_controller.gd" id="10_drifter"]
 [ext_resource type="Script" uid="uid://bgvnrjlctcwcv" path="res://characters/arcana_controller.gd" id="11_arcana"]
 [ext_resource type="Script" uid="uid://c4bt5yn2iaq18" path="res://characters/zapper_controller.gd" id="12_zapper"]
+[ext_resource type="Script" uid="uid://ce5o2ii5nfnnp" path="res://characters/kaykit_character_visual.gd" id="13_visual"]
+[ext_resource type="PackedScene" uid="uid://cyuwu2iyfq8rc" path="res://assets/KayKit_Adventurers_2.0_FREE/Characters/gltf/Barbarian.glb" id="14_barbarian"]
+[ext_resource type="PackedScene" uid="uid://dxvp1mwkry5mf" path="res://assets/KayKit_Adventurers_2.0_FREE/Characters/gltf/Rogue_Hooded.glb" id="15_rogue_hooded"]
+[ext_resource type="PackedScene" uid="uid://bcohtamilr6dh" path="res://assets/KayKit_Adventurers_2.0_FREE/Characters/gltf/Mage.glb" id="16_mage"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_57qmd"]
 
@@ -28,6 +32,18 @@ shape = SubResource("BoxShape3D_57qmd")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=2068949995]
 mesh = SubResource("BoxMesh_yf5fn")
+
+[node name="MudlingModel" type="Node3D" parent="." unique_id=1904700653]
+script = ExtResource("13_visual")
+model_scene = ExtResource("14_barbarian")
+
+[node name="DrifterModel" type="Node3D" parent="." unique_id=1167310183]
+script = ExtResource("13_visual")
+model_scene = ExtResource("15_rogue_hooded")
+
+[node name="ArcanaModel" type="Node3D" parent="." unique_id=1965895730]
+script = ExtResource("13_visual")
+model_scene = ExtResource("16_mage")
 
 [node name="MovementController" type="Node" parent="." unique_id=549322090]
 script = ExtResource("1_rkbax")

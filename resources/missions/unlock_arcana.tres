@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="MissionData" format=3 uid="uid://n35ejser74c8"]
+
+[ext_resource type="Script" uid="uid://d0wc4cvisf3jw" path="res://progression/mission_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"unlock_arcana"
+title = "Harvest of Souls"
+description = "Defeat 2,500 enemies across all runs."
+objective_type = &"enemy_kills"
+target_value = 2500.0
+reward_id = &"arcana"

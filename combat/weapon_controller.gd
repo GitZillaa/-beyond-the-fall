@@ -1,6 +1,8 @@
 class_name WeaponController
 extends Node
 
+signal attack_performed(weapon_id: StringName)
+
 @onready var player: CharacterBody3D = get_parent()
 @onready var player_health: HealthComponent = $"../HealthComponent"
 @onready var inventory: BuildInventory = $"../BuildInventory"
@@ -27,6 +29,7 @@ func _physics_process(delta: float) -> void:
 	for weapon: WeaponInstance in ready_weapons:
 		if weapon.attack_behavior.execute(self, weapon, enemies):
 			weapon.cooldown_remaining = get_attack_interval(weapon)
+			attack_performed.emit(weapon.data.id)
 
 
 func get_living_enemies() -> Array[Node3D]:

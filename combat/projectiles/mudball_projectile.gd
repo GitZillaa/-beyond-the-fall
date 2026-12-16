@@ -24,10 +24,10 @@ func _ready() -> void:
 	EventBus.run_ended.connect(_on_run_ended)
 
 
-func configure(source: WeaponController, instance: WeaponInstance, target_position: Vector3) -> void:
+func configure(source: WeaponController, instance: WeaponInstance, target_position: Vector3, origin: Vector3 = Vector3.INF) -> void:
 	controller = source
 	weapon = instance
-	global_position = source.player.global_position + Vector3.UP * 0.45
+	global_position = source.player.global_position + Vector3.UP * 0.45 if origin == Vector3.INF else origin
 	direction = (target_position - global_position).normalized()
 	remaining_distance = source.get_attack_range(instance)
 	speed = float(instance.data.attack_parameters.get("projectile_speed", 18.0))

@@ -11,6 +11,8 @@ var overflow_remaining: float = 0.0
 var aura: CPUParticles3D
 
 @onready var stats: PlayerStats = $"../PlayerStats"
+@onready var model: KayKitCharacterVisual = $"../ArcanaModel"
+@onready var placeholder: MeshInstance3D = $"../MeshInstance3D"
 
 
 func _ready() -> void:
@@ -58,11 +60,14 @@ func _end_overflow() -> void:
 func _on_run_started(_seed_value: int) -> void:
 	var manager := get_tree().current_scene.get_node_or_null("Systems/GameManager") as GameManager
 	active = manager != null and manager.selected_character != null and manager.selected_character.id == &"arcana"
+	model.set_active(active)
+	placeholder.visible = manager == null or manager.selected_character == null or manager.selected_character.id == &"zapper"
 	_end_overflow()
 
 
 func _on_run_ended(_reason: String) -> void:
 	active = false
+	model.set_active(false)
 	_end_overflow()
 
 

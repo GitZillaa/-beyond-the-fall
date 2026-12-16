@@ -24,7 +24,11 @@ var configured: bool = false
 @onready var health: HealthComponent = $HealthComponent
 @onready var collision: CollisionShape3D = $CollisionShape3D
 @onready var visual: MeshInstance3D = $MeshInstance3D
+@onready var guardian_visual: KayKitCharacterVisual = $GuardianVisual
+@onready var overseer_visual: KayKitCharacterVisual = $OverseerVisual
 @onready var status_effects: StatusEffectController = $StatusEffectController
+
+var character_visual: KayKitCharacterVisual
 
 
 func configure(boss_data: BossData, center: Vector3, available_radius: float, player: CharacterBody3D) -> void:
@@ -62,6 +66,10 @@ func _ready() -> void:
 	material.emission = data.placeholder_color.darkened(0.35)
 	material.emission_energy_multiplier = 0.45
 	visual.material_override = material
+	guardian_visual.set_active(data.id == &"guardian")
+	overseer_visual.set_active(data.id == &"overseer")
+	character_visual = guardian_visual if data.id == &"guardian" else (overseer_visual if data.id == &"overseer" else null)
+	visual.visible = character_visual == null
 	health.set_max_health(data.max_health, true)
 	health.damage_multiplier = 1.0 - data.damage_resistance
 	health.invulnerable = true
@@ -148,6 +156,9 @@ func _execute_attack(attack: BossAttackData) -> void:
 	attack_in_progress = true
 	velocity = Vector3.ZERO
 	locked_target_position = target.global_position
+	if character_visual != null:
+		character_visual.face_direction(locked_target_position - global_position)
+		character_visual.play_action(&"attack", maxf(attack.telegraph_duration, 0.1))
 	var telegraph: Node3D = _create_telegraph(attack)
 	await get_tree().create_timer(maxf(attack.telegraph_duration, 0.1), false).timeout
 	if is_instance_valid(telegraph):
@@ -409,6 +420,9 @@ func _on_died() -> void:
 	visual.hide()
 	collision.set_deferred("disabled", true)
 	set_physics_process(false)
+	var death_duration: float = character_visual.play_death() if character_visual != null else 0.0
+	if death_duration > 0.0:
+		await get_tree().create_timer(death_duration, false).timeout
 	queue_free.call_deferred()
 
 

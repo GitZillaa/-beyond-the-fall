@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="WeaponData" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="WeaponData" format=3 uid="uid://b4ywv84a16xb7"]
 
-[ext_resource type="Script" path="res://combat/weapon_data.gd" id="1"]
-[ext_resource type="Script" path="res://combat/attacks/nuclear_pulse_attack.gd" id="2"]
+[ext_resource type="Script" uid="uid://ce4gb1fqb5sve" path="res://combat/weapon_data.gd" id="1"]
+[ext_resource type="Script" uid="uid://b02lsie3tm74d" path="res://combat/attacks/nuclear_pulse_attack.gd" id="2"]
 
 [resource]
 script = ExtResource("1")
@@ -13,8 +13,6 @@ base_damage = 22.0
 attack_interval = 1.15
 attack_range = 6.0
 critical_chance = 0.12
-critical_multiplier = 2.0
-attack_type = &"pulse"
 attack_script = ExtResource("2")
 attack_parameters = {
 "explosion_damage_scale": 0.45,

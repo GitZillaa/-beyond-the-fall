@@ -1,14 +1,13 @@
-[gd_resource type="Resource" script_class="WeaponData" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="WeaponData" format=3 uid="uid://dtso2ccdrya01"]
 
-[ext_resource type="Script" path="res://combat/weapon_data.gd" id="1"]
-[ext_resource type="Script" path="res://combat/attacks/mudball_attack.gd" id="2"]
+[ext_resource type="Script" uid="uid://ce4gb1fqb5sve" path="res://combat/weapon_data.gd" id="1"]
+[ext_resource type="Script" uid="uid://bywt3emj0c7t4" path="res://combat/attacks/mudball_attack.gd" id="2"]
 
 [resource]
 script = ExtResource("1")
 id = &"mudball"
 display_name = "Mudball"
 description = "Throws a heavy mud ball that damages and slows its target."
-rarity = &"common"
 allowed_character_ids = Array[StringName]([&"mudling"])
 base_damage = 15.0
 attack_interval = 1.2
@@ -23,6 +22,5 @@ attack_parameters = {
 "slow_multiplier": 0.8
 }
 max_level = 5
-damage_per_level = 0.2
 attack_speed_per_level = 0.06
 range_per_level = 0.04

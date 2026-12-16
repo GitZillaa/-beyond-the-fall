@@ -1,8 +1,10 @@
-[gd_scene load_steps=7 format=3 uid="uid://bd34t6o7m3vmx"]
+[gd_scene format=3 uid="uid://bd34t6o7m3vmx"]
 
 [ext_resource type="Script" uid="uid://b7qspc2bi5144" path="res://enemies/basic_enemy.gd" id="1_6ofcp"]
 [ext_resource type="Script" uid="uid://krk7e1qasx6c" path="res://combat/health_component.gd" id="1_ubayq"]
-[ext_resource type="Script" path="res://combat/status_effect_controller.gd" id="3_status"]
+[ext_resource type="Script" uid="uid://e2481sh8uue3" path="res://combat/status_effect_controller.gd" id="3_status"]
+[ext_resource type="Script" uid="uid://ce5o2ii5nfnnp" path="res://characters/kaykit_character_visual.gd" id="4_visual"]
+[ext_resource type="PackedScene" uid="uid://bivfh547sn1cx" path="res://assets/KayKit_Adventurers_2.0_FREE/Characters/gltf/Rogue.glb" id="5_rogue"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_g4v7s"]
 
@@ -26,5 +28,12 @@ metadata/_custom_type_script = "uid://krk7e1qasx6c"
 [node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1797548443]
 mesh = SubResource("BoxMesh_g4v7s")
 
-[node name="StatusEffectController" type="Node" parent="."]
+[node name="GruntVisual" type="Node3D" parent="." unique_id=576725631]
+script = ExtResource("4_visual")
+model_scene = ExtResource("5_rogue")
+enemy_tint = Color(0.82, 0.68, 0.68, 1)
+optimize_when_offscreen = true
+required_actor_id = &"grunt"
+
+[node name="StatusEffectController" type="Node" parent="." unique_id=837142490]
 script = ExtResource("3_status")

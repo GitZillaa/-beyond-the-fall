@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="MissionData" format=3 uid="uid://dg8r1c6gjvfuh"]
+
+[ext_resource type="Script" uid="uid://d0wc4cvisf3jw" path="res://progression/mission_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"unlock_zapper"
+title = "Live Wire"
+description = "Survive 20 minutes in a single run."
+objective_type = &"survival_time"
+target_value = 1200.0
+cumulative = false
+reward_id = &"zapper"

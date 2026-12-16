@@ -60,6 +60,7 @@ var step_cooldown_remaining: float = 0.0
 
 @onready var health: HealthComponent = $HealthComponent
 @onready var enemy_mesh: MeshInstance3D = $MeshInstance3D
+@onready var grunt_visual: KayKitCharacterVisual = $GruntVisual
 @onready var status_effects: StatusEffectController = $StatusEffectController
 
 
@@ -93,6 +94,9 @@ func _ready() -> void:
 	world_navigation = get_tree().current_scene.get_node_or_null("World/WorldNavigation") as WorldNavigationService
 	navigation_refresh_timer = float(get_instance_id() % 35) / 100.0
 	last_progress_position = global_position
+	var uses_rogue_model: bool = enemy_data.id == &"grunt"
+	grunt_visual.set_active(uses_rogue_model)
+	enemy_mesh.visible = not uses_rogue_model
 
 
 func _physics_process(delta: float) -> void:
@@ -393,6 +397,7 @@ func _update_flight(delta: float) -> void:
 		desired_target = global_position - to_player.normalized() * enemy_data.flight_retreat_distance + Vector3.UP * 2.0
 		behavior_state = &"fly_retreat"
 	elif to_player.length() < 1.4 and attack_timer <= 0.0:
+		grunt_visual.play_action(&"attack", 0.45)
 		target_health.take_damage(contact_damage)
 		_apply_target_knockback()
 		attack_timer = attack_cooldown
@@ -533,6 +538,8 @@ func _handle_contact_damage() -> void:
 	for i: int in range(get_slide_collision_count()):
 		var collision := get_slide_collision(i)
 		if collision.get_collider() == target:
+			grunt_visual.face_direction(target.global_position - global_position)
+			grunt_visual.play_action(&"attack", 0.4)
 			target_health.take_damage(contact_damage)
 			_apply_target_knockback()
 			attack_timer = attack_cooldown
@@ -555,7 +562,10 @@ func _apply_target_knockback() -> void:
 func _on_damaged(_amount: float) -> void:
 	if health.is_dead:
 		return
-	enemy_mesh.material_override = shared_flash_material
+	if grunt_visual.active:
+		grunt_visual.set_hit_flash(true)
+	else:
+		enemy_mesh.material_override = shared_flash_material
 	flash_timer = flash_duration
 	if is_instance_valid(target):
 		var direction: Vector3 = global_position - target.global_position
@@ -568,13 +578,21 @@ func _update_hit_flash(delta: float) -> void:
 		return
 	flash_timer -= delta
 	if flash_timer <= 0.0:
-		enemy_mesh.material_override = original_material
+		if grunt_visual.active:
+			grunt_visual.set_hit_flash(false)
+		else:
+			enemy_mesh.material_override = original_material
 
 
 func _on_died() -> void:
 	_spawn_xp()
 	_spawn_gold()
 	EventBus.enemy_killed.emit(enemy_data.id)
+	if grunt_visual.active:
+		$CollisionShape3D.set_deferred("disabled", true)
+		var death_duration: float = grunt_visual.play_death()
+		if death_duration > 0.0:
+			await get_tree().create_timer(death_duration, false).timeout
 	queue_free()
 
 

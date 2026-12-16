@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://c3lus656sn4er"]
+
+[ext_resource type="Script" uid="uid://bskidl6ycpfug" path="res://assets/characters/mudling/mudling_model.gd" id="1"]
+[ext_resource type="PackedScene" uid="uid://ceqf25c77wny8" path="res://assets/characters/mudling/mudling.glb" id="2"]
+
+[node name="MudlingModel" type="Node3D" unique_id=1723641703]
+script = ExtResource("1")
+
+[node name="MudlingVisual" parent="." unique_id=928165319 instance=ExtResource("2")]

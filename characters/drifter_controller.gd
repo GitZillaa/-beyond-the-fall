@@ -9,6 +9,8 @@ var wind_particles: CPUParticles3D
 @onready var player: CharacterBody3D = get_parent()
 @onready var movement: MovementController = $"../MovementController"
 @onready var inventory: BuildInventory = $"../BuildInventory"
+@onready var model: KayKitCharacterVisual = $"../DrifterModel"
+@onready var placeholder: MeshInstance3D = $"../MeshInstance3D"
 
 
 func _ready() -> void:
@@ -42,11 +44,14 @@ func _process(delta: float) -> void:
 func _on_run_started(_seed_value: int) -> void:
 	var manager := get_tree().current_scene.get_node_or_null("Systems/GameManager") as GameManager
 	active = manager != null and manager.selected_character != null and manager.selected_character.id == &"drifter"
+	model.set_active(active)
+	placeholder.visible = manager == null or manager.selected_character == null or manager.selected_character.id == &"zapper"
 	movement.configure_glide(active)
 
 
 func _on_run_ended(_reason: String) -> void:
 	active = false
+	model.set_active(false)
 	movement.configure_glide(false)
 	wind_particles.emitting = false
 	_set_blades_visible(0)

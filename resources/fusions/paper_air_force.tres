@@ -1,11 +1,13 @@
-[gd_resource type="Resource" script_class="FusionRecipe" load_steps=3 format=3]
-[ext_resource type="Script" path="res://combat/fusion_recipe.gd" id="1"]
+[gd_resource type="Resource" script_class="FusionRecipe" format=3 uid="uid://c51aie5r7lc8m"]
+
+[ext_resource type="Script" uid="uid://dys0opy3xj4y8" path="res://combat/fusion_recipe.gd" id="1"]
 [ext_resource type="Resource" path="res://resources/weapons/paper_air_force.tres" id="2"]
+
 [resource]
-script=ExtResource("1")
-id=&"paper_air_force"
-display_name="Paper Air Force"
-weapon_id=&"paper_squadron"
-required_item_id=&"accelerator"
-result_weapon=ExtResource("2")
-allowed_character_ids=Array[StringName]([&"drifter"])
+script = ExtResource("1")
+id = &"paper_air_force"
+display_name = "Paper Air Force"
+weapon_id = &"paper_squadron"
+required_item_id = &"accelerator"
+result_weapon = ExtResource("2")
+allowed_character_ids = Array[StringName]([&"drifter"])

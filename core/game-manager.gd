@@ -60,6 +60,7 @@ var rng := RandomNumberGenerator.new()
 @onready var consumables: ConsumableController = $"../../Entities/Player/ConsumableController"
 @onready var spawner: Node = $"../EnemySpawner"
 @onready var world_generator: WorldGenerator = $"../../World/WorldGenerator"
+@onready var permanent_progression: PermanentProgression = $"../PermanentProgression"
 
 
 func _ready() -> void:
@@ -166,7 +167,7 @@ func get_character(id: StringName) -> CharacterData:
 
 
 func is_character_available(definition: CharacterData) -> bool:
-	return definition != null and definition.is_valid_definition() and (definition.unlocked_by_default or debug_unlock_all_characters)
+	return definition != null and definition.is_valid_definition() and (definition.unlocked_by_default or permanent_progression.is_character_unlocked(definition.id) or debug_unlock_all_characters)
 
 
 func select_character(id: StringName) -> bool:

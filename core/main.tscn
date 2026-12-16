@@ -13,6 +13,7 @@
 [ext_resource type="Script" uid="uid://cxv7mcaqobcnv" path="res://world/world_generator.gd" id="13_world_generator"]
 [ext_resource type="Script" uid="uid://dc5qj3wpnxd85" path="res://world/world_navigation_service.gd" id="14_world_navigation"]
 [ext_resource type="Script" uid="uid://bxdp0ubjg626t" path="res://ui/merchant_menu.gd" id="15_merchant_menu"]
+[ext_resource type="Script" uid="uid://dmckdwitllpl4" path="res://progression/permanent_progression.gd" id="16_progression"]
 
 [node name="Main" type="Node3D" unique_id=1880906433]
 
@@ -39,6 +40,9 @@ script = ExtResource("3_kagtj")
 
 [node name="GameManager" type="Node" parent="Systems" unique_id=1772708180]
 script = ExtResource("9_manager")
+
+[node name="PermanentProgression" type="Node" parent="Systems" unique_id=1771476562]
+script = ExtResource("16_progression")
 
 [node name="DifficultyDirector" type="Node" parent="Systems" unique_id=1891308223]
 script = ExtResource("10_director")

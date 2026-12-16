@@ -1,6 +1,7 @@
 extends CanvasLayer
 
 @onready var game_manager: GameManager = $"../Systems/GameManager"
+@onready var progression: PermanentProgression = $"../Systems/PermanentProgression"
 
 var main_menu: Control
 var character_menu: Control
@@ -10,17 +11,32 @@ var loading_screen: Control
 var game_over_title: Label
 var summary_label: Label
 var selecting_character: bool = false
+var showing_missions: bool = false
+var missions_menu: Control
+var missions_list: VBoxContainer
+var mission_notification: Label
 
 
 func _ready() -> void:
 	layer = 20
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	main_menu = _create_main_menu()
+	missions_menu = _create_missions_menu()
 	character_menu = _create_character_menu()
 	loading_screen = _create_loading_screen()
 	pause_menu = _create_pause_menu()
 	game_over_menu = _create_game_over_menu()
 	game_manager.state_changed.connect(_on_state_changed)
+	progression.progression_changed.connect(_refresh_missions)
+	progression.mission_completed_local.connect(_on_mission_completed)
+	mission_notification = Label.new()
+	mission_notification.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	mission_notification.add_theme_font_size_override("font_size", 18)
+	mission_notification.add_theme_color_override("font_color", Color("#FFD166"))
+	add_child(mission_notification)
+	mission_notification.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	mission_notification.offset_left = -260.0; mission_notification.offset_right = 260.0; mission_notification.offset_top = 30.0; mission_notification.offset_bottom = 65.0
+	mission_notification.hide()
 	_refresh_state(game_manager.current_state)
 
 
@@ -33,6 +49,7 @@ func _create_main_menu() -> Control:
 	title.add_theme_font_size_override("font_size", 44)
 	layout.add_child(title)
 	layout.add_child(_make_button("PLAY", _open_character_selection))
+	layout.add_child(_make_button("MISSIONS", _open_missions))
 	layout.add_child(_make_button("QUIT GAME", get_tree().quit))
 	return overlay
 
@@ -114,6 +131,10 @@ func _create_character_card(definition: CharacterData) -> PanelContainer:
 	var unlocked: bool = game_manager.is_character_available(definition)
 	var status := Label.new()
 	status.text = "UNLOCKED" if unlocked else "LOCKED"
+	var mission: MissionData = progression.get_unlock_mission(definition.id)
+	if mission != null and not progression.is_character_unlocked(definition.id):
+		var value: float = progression.get_mission_progress(mission)
+		status.text = "%s\n%s: %s / %s" % ["DEV UNLOCK" if unlocked else "LOCKED", mission.title, _format_mission_value(mission, value), _format_mission_value(mission, mission.target_value)]
 	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	status.add_theme_color_override("font_color", Color("#52D273") if unlocked else Color("#A0A7B0"))
 	content.add_child(status)
@@ -134,6 +155,45 @@ func _open_character_selection() -> void:
 func _close_character_selection() -> void:
 	selecting_character = false
 	_refresh_state(game_manager.current_state)
+
+
+func _create_missions_menu() -> Control:
+	var overlay: Control = _make_overlay()
+	var center := CenterContainer.new(); overlay.add_child(center); center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var layout := VBoxContainer.new(); layout.custom_minimum_size = Vector2(620, 0); layout.add_theme_constant_override("separation", 12); center.add_child(layout)
+	var title := Label.new(); title.text = "MISSIONS"; title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; title.add_theme_font_size_override("font_size", 34); layout.add_child(title)
+	missions_list = VBoxContainer.new(); missions_list.add_theme_constant_override("separation", 10); layout.add_child(missions_list)
+	layout.add_child(_make_button("BACK", _close_missions))
+	return overlay
+
+
+func _open_missions() -> void:
+	showing_missions = true; _refresh_missions(); _refresh_state(game_manager.current_state)
+
+
+func _close_missions() -> void:
+	showing_missions = false; _refresh_state(game_manager.current_state)
+
+
+func _refresh_missions() -> void:
+	if missions_list == null: return
+	for child: Node in missions_list.get_children(): child.queue_free()
+	for mission: MissionData in progression.missions:
+		var block := VBoxContainer.new()
+		var label := Label.new(); var value: float = progression.get_mission_progress(mission); var done: bool = progression.completed_missions.has(mission.id)
+		label.text = "%s%s\n%s\n%s / %s" % ["✓ " if done else "", mission.title, mission.description, _format_mission_value(mission, value), _format_mission_value(mission, mission.target_value)]; label.add_theme_color_override("font_color", Color("#52D273") if done else Color("#F0F5FA")); block.add_child(label)
+		var bar := ProgressBar.new(); bar.max_value = mission.target_value; bar.value = minf(value, mission.target_value); bar.custom_minimum_size = Vector2(620, 12); bar.show_percentage = false; block.add_child(bar); missions_list.add_child(block)
+
+
+func _format_mission_value(mission: MissionData, value: float) -> String:
+	if mission.objective_type == &"survival_time": return "%02d:%02d" % [floori(value) / 60, floori(value) % 60]
+	return "%d" % floori(value)
+
+
+func _on_mission_completed(mission: MissionData) -> void:
+	mission_notification.text = "MISSION COMPLETE · %s\n%s unlocked" % [mission.title, String(mission.reward_id).capitalize()]
+	mission_notification.modulate.a = 1.0; mission_notification.show()
+	var tween := mission_notification.create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS); tween.tween_interval(3.0); tween.tween_property(mission_notification, "modulate:a", 0.0, 0.5); tween.tween_callback(mission_notification.hide)
 
 
 func _select_character(id: StringName) -> void:
@@ -224,8 +284,9 @@ func _on_state_changed(_previous: GameManager.GameState, current: GameManager.Ga
 
 
 func _refresh_state(state: GameManager.GameState) -> void:
-	main_menu.visible = state == GameManager.GameState.MENU and not selecting_character
+	main_menu.visible = state == GameManager.GameState.MENU and not selecting_character and not showing_missions
 	character_menu.visible = state == GameManager.GameState.MENU and selecting_character
+	missions_menu.visible = state == GameManager.GameState.MENU and showing_missions
 	loading_screen.visible = state == GameManager.GameState.LOADING
 	pause_menu.visible = state == GameManager.GameState.PAUSED and game_manager.pause_reason == &"regular"
 	game_over_menu.visible = state in [GameManager.GameState.GAME_OVER, GameManager.GameState.RUN_COMPLETED]

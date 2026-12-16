@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="FusionRecipe" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="FusionRecipe" format=3 uid="uid://ja4a7cd8engu"]
 
-[ext_resource type="Script" path="res://combat/fusion_recipe.gd" id="1"]
-[ext_resource type="Resource" path="res://resources/weapons/thunderstorm.tres" id="2"]
+[ext_resource type="Script" uid="uid://dys0opy3xj4y8" path="res://combat/fusion_recipe.gd" id="1"]
+[ext_resource type="Resource" uid="uid://bxddws6eyliib" path="res://resources/weapons/thunderstorm.tres" id="2"]
 
 [resource]
 script = ExtResource("1")

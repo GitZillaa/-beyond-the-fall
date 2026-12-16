@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="FusionRecipe" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="FusionRecipe" format=3 uid="uid://c2hg5p2x1nb8j"]
 
-[ext_resource type="Script" path="res://combat/fusion_recipe.gd" id="1"]
+[ext_resource type="Script" uid="uid://dys0opy3xj4y8" path="res://combat/fusion_recipe.gd" id="1"]
 [ext_resource type="Resource" path="res://resources/weapons/sonic_devastator.tres" id="2"]
 
 [resource]

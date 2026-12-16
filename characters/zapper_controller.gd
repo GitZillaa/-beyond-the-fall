@@ -17,6 +17,7 @@ var sparks: CPUParticles3D
 @onready var player: CharacterBody3D = get_parent()
 @onready var stats: PlayerStats = $"../PlayerStats"
 @onready var weapons: WeaponController = $"../WeaponController"
+@onready var placeholder: MeshInstance3D = $"../MeshInstance3D"
 
 
 func _ready() -> void:
@@ -78,6 +79,7 @@ func _set_stationary_penalty(enabled: bool) -> void:
 func _on_run_started(_seed_value: int) -> void:
 	var manager := get_tree().current_scene.get_node_or_null("Systems/GameManager") as GameManager
 	active = manager != null and manager.selected_character != null and manager.selected_character.id == &"zapper"
+	placeholder.visible = active
 	static_charge = 0.0
 	stationary_time = 0.0
 	last_position = player.global_position
